@@ -122,7 +122,7 @@ tfoot td{font-weight:700}
       <button id="savePng">Compartir / guardar imagen</button>
       <button id="saveCsv" class="ghost">Compartir CSV</button>
     </div>
-    <p class="note"><b>Por voz:</b> toca «Voz» y di el diámetro de cada fruto: «47, 52, 48…». También: «46 por 3» (3 frutos), «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
+    <p class="note"><b>Por voz:</b> toca «Voz» y di solo el diámetro de cada fruto, sin decir milímetros: «40.5, 47.3, 52…». También: «46 por 3» (3 frutos), «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
     <p class="note" id="dlNote">Con «Compartir» la mandas directo por WhatsApp o la guardas. También puedes mantener presionada la imagen.</p>
   </section>
   <section class="sec">
@@ -133,7 +133,7 @@ tfoot td{font-weight:700}
 </main>
 
 <div class="pad" id="pad">
-  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando… di el diámetro, por ejemplo «47, 52, 48»</div><div class="log" id="vlog"></div></div>
+  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando… di solo los números: «40.5, 47.3, 52»</div><div class="log" id="vlog"></div></div>
   <div class="keys" id="keys"></div>
   <div class="row"><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Voz</span></button><button id="undo">↶ Deshacer</button><div class="tot hand" id="padTot">0 frutos</div></div>
 </div>
@@ -309,6 +309,12 @@ const clsOf=v=>v<40?0:v<46?1:v<51?2:v<56?3:v<61?4:5;
 function tokens(txt){
   let t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   t=t.replace(/(\d),(\d)/g,'$1.$2').replace(/(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)i(\w)/g,'$1 y $2');
+  // números pegados o sin punto: "40.547.3" -> 40.5 47.3 ; "405" -> 40.5
+  t=t.replace(/\d[\d.]*/g,m=>{m=m.replace(/\.$/,'');
+    if(/^\d+$/.test(m)){const v=+m;return String(v>=200&&v<=1100?v/10:v)}
+    if(/^\d+\.\d$/.test(m))return m;
+    const parts=m.match(/\d{2,3}(?:\.\d)?/g);return parts?parts.join(' '):m});
+  t=t.replace(/milimetros?|mm\b/g,' ');
   const raw=t.match(/\d+(?:\.\d+)?|[a-zñ]+|[-x×]/g)||[];const out=[];
   for(let i=0;i<raw.length;i++){const w=raw[i];
     if(/^\d/.test(w)){out.push({n:parseFloat(w)});continue}
@@ -328,7 +334,9 @@ function parseVoice(txt){
     if(isW(i,'mas','mayor','encima')&&T[i+1]&&!(T[i-1]&&T[i-1].n!==undefined)){let j=i+1;if(isW(j,'de','a','que'))j++;if(T[j]&&T[j].n>=55){last={c:5,k:1,v:'> '+T[j].n};acts.push(last);i=j;continue}}
     if(isW(i,'por','x','veces')||(T[i].w==='×')){const m=T[i+1]&&T[i+1].n;if(last&&m>=1&&m<=50){last.k=m;i++}continue}
     if(t.n!==undefined){let v=t.n;
-      if(isW(i+1,'coma','punto')&&T[i+2]&&T[i+2].n!==undefined&&T[i+2].n<10){v+=T[i+2].n/10;i+=2}
+      if(isW(i+1,'coma','punto','con')&&T[i+2]&&T[i+2].n!==undefined&&T[i+2].n<10){v+=T[i+2].n/10;i+=2}
+      else if(Number.isInteger(v)&&T[i+1]&&T[i+1].n!==undefined&&Number.isInteger(T[i+1].n)&&T[i+1].n<10){v+=T[i+1].n/10;i++}
+      v=Math.round(v*10)/10;
       if(v<20||v>110){continue}
       // rango "46 a 50" o "46 50": un solo fruto
       let j=i+1;if(isW(j,'a','al','hasta')||(T[j]&&T[j].w==='-'))j++;
@@ -368,7 +376,7 @@ function listen(){
 $('mic').addEventListener('click',()=>{
   if(!SR){toast('Este navegador no tiene voz: abre la app en Chrome');return}
   if(listening){listening=false;try{REC&&REC.stop()}catch(e){}micState('idle');keepAwake(false);return}
-  listening=true;$('voice').hidden=false;$('live').textContent='Escuchando… di el diámetro, por ejemplo «47, 52, 48»';micState('listening');keepAwake(true);
+  listening=true;$('voice').hidden=false;$('live').textContent='Escuchando… di solo los números: «40.5, 47.3, 52»';micState('listening');keepAwake(true);
   try{listen()}catch(e){listening=false;micState('idle');toast('No se pudo iniciar la voz')}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){listening=false;try{REC.stop()}catch(e){}micState('idle')}});
