@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conteo por calibre</title>
+<meta name="theme-color" content="#1e3296">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: libreta de campo, práctica, sin adornos; se usa con una mano bajo el sol.
+IDEA: la cartilla cuadriculada con tinta azul donde cada fruto es un puntito.
+PICTURE: la propia hoja: bloques por calibre con puntos en líneas de 20.
+COLOUR and TYPE: papel cuadriculado + tinta azul; Comic Relief para números y títulos.
+LAYOUT: pestañas de árboles arriba, hoja al centro, teclado de calibres fijo abajo.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f2,#0f1524);--grid:light-dark(#dde3ef,#1c2540);--ink:light-dark(#1e3296,#a9bbff);--ink2:light-dark(#5b6795,#7f8fc4);--card:light-dark(#ffffffd0,#141c33d0);--btn:light-dark(#1e3296,#3550c8);--btnInk:#fff;--hi:light-dark(#e8edff,#1f2a52);--warn:#c1121f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+.hand{font-family:"Comic Relief","Comic Sans MS",cursive}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 12px 0}
+h1{font:700 19px/1.1 "Comic Relief",cursive;margin:0 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
+#sync{font:400 12px system-ui;color:var(--ink2);white-space:nowrap}
+nav.views{display:flex;gap:6px;margin-bottom:8px}
+nav.views a{flex:1;text-align:center;padding:9px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+nav.views a.on{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:20px;background:transparent;color:var(--ink);font:700 15px "Comic Relief",cursive}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button.add{border-style:dashed}
+main{padding:12px 12px 230px;max-width:760px;margin:0 auto}
+.tree-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px}
+.tree-head b{font:700 26px "Comic Relief",cursive}
+.tree-head span{color:var(--ink2);font-size:14px}
+.cal{background:var(--card);border:2px solid var(--ink);border-radius:6px;margin-bottom:10px;padding:8px 10px 10px}
+.cal.flash{background:var(--hi)}
+.cal .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cal .lab{font:700 17px "Comic Relief",cursive}
+.cal .num{font:700 20px "Comic Relief",cursive;white-space:nowrap}
+.cal .num small{font:400 13px system-ui;color:var(--ink2);margin-left:6px}
+.cal svg{display:block;width:100%;height:auto;margin-top:6px}
+.cal .empty{color:var(--ink2);font-size:13px;margin-top:4px}
+.pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:760px;margin:0 auto}
+.pad .k{min-height:58px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);font:700 17px "Comic Relief",cursive;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad .k small{font:600 12px system-ui;opacity:.85}
+.pad .k:active{transform:scale(.96);filter:brightness(1.2)}
+.pad .row{display:flex;gap:7px;max-width:760px;margin:7px auto 0}
+.pad .row button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.pad .row .tot{flex:1.2;display:flex;align-items:center;justify-content:center;font:700 17px "Comic Relief",cursive}
+.minus{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;min-width:36px;min-height:32px;font-weight:700;margin-left:8px}
+.danger{color:var(--warn)!important;border-color:var(--warn)!important}
+.sec{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;margin-bottom:14px}
+.sec h2{font:700 19px "Comic Relief",cursive;margin:0 0 10px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.meta label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.meta input{font-size:16px;padding:9px;border:1.5px solid var(--ink2);border-radius:8px;background:transparent;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1.5px solid var(--ink);padding:6px 5px;text-align:right;white-space:nowrap}
+th{font:700 13px "Comic Relief",cursive;text-align:center}
+td:first-child,th:first-child{text-align:left}
+tfoot td{font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{flex:1 1 140px;min-height:46px;border:0;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;font-size:15px}
+.btns button.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+#img{width:100%;height:auto;border:1.5px solid var(--ink2);border-radius:4px;background:#f7f7f2}
+.note{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.mic{flex:0 0 auto!important;min-width:96px;display:flex;align-items:center;justify-content:center;gap:6px}
+.mic svg{width:18px;height:18px}
+.mic.on{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.voice{max-width:760px;margin:0 auto 7px;border:2px dashed var(--ink);border-radius:10px;padding:6px 10px;font-size:14px;background:var(--card)}
+.voice .live{font-style:italic;color:var(--ink2);min-height:1.3em}
+.voice .log{display:flex;flex-direction:column;gap:2px;max-height:66px;overflow:hidden}
+.voice .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice .log .bad{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Conteo por calibre</span><span id="sync">guardado en este celular</span></h1>
+  <nav class="views"><a href="#contar" id="vC">Contar</a><a href="#resumen" id="vR">Resumen e imagen</a></nav>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main id="contar">
+  <div class="tree-head"><b id="tName">Árbol 1</b><span id="tInfo"></span></div>
+  <div id="sheet"></div>
+  <div class="btns"><button class="ghost danger" id="delTree">Quitar este árbol</button></div>
+</main>
+
+<main id="resumen" hidden>
+  <section class="sec">
+    <h2>Datos del conteo</h2>
+    <div class="meta">
+      <label>Fundo<input id="m_fundo" autocomplete="off"></label>
+      <label>Lote<input id="m_lote" autocomplete="off"></label>
+      <label>Variedad<input id="m_variedad" autocomplete="off"></label>
+      <label>Fecha<input id="m_fecha" type="date"></label>
+      <label style="grid-column:1/-1">Evaluador<input id="m_evaluador" autocomplete="off"></label>
+    </div>
+  </section>
+  <section class="sec">
+    <h2>Resumen por árbol</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+  </section>
+  <section class="sec">
+    <h2>Boceto (20 frutos por línea)</h2>
+    <img id="img" alt="Boceto del conteo por calibre">
+    <div class="btns">
+      <button id="savePng">Compartir / guardar imagen</button>
+      <button id="saveCsv" class="ghost">Compartir CSV</button>
+    </div>
+    <p class="note"><b>Por voz:</b> toca «Voz» y di el diámetro de cada fruto: «47, 52, 48…». También: «46 por 3» (3 frutos), «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
+    <p class="note" id="dlNote">Con «Compartir» la mandas directo por WhatsApp o la guardas. También puedes mantener presionada la imagen.</p>
+  </section>
+  <section class="sec">
+    <h2>Empezar de nuevo</h2>
+    <p class="note" style="margin:0 0 4px">Borra todos los árboles y conteos de esta hoja. Guarda la imagen antes.</p>
+    <div class="btns"><button class="ghost danger" id="reset">Nuevo conteo</button></div>
+  </section>
+</main>
+
+<div class="pad" id="pad">
+  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando… di el diámetro, por ejemplo «47, 52, 48»</div><div class="log" id="vlog"></div></div>
+  <div class="keys" id="keys"></div>
+  <div class="row"><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Voz</span></button><button id="undo">↶ Deshacer</button><div class="tot hand" id="padTot">0 frutos</div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+const CALS=['<40','40-45','46-50','51-55','56-60','61+'];
+const LBL=['< 40 mm','40 – 45 mm','46 – 50 mm','51 – 55 mm','56 – 60 mm','61+ mm'];
+const PER=20, KEY='conteoCalibre.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({meta:{fundo:'',lote:'',variedad:'',fecha:today(),evaluador:''},trees:[{n:1,c:[0,0,0,0,0,0]}],cur:0,undo:[],updated:Date.now()});
+let S=fresh();
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.trees&&t.trees.length)S=t}catch(e){}
+S.undo=S.undo||[];
+
+// stable jitter per dot
+const rnd=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+
+function dotsSVG(n,seed){
+  if(!n)return '<div class="empty">Sin frutos aún</div>';
+  const dx=15,gap=7,dy=15,rows=Math.ceil(n/PER);
+  const W=PER*dx+3*gap+34,H=rows*dy+6;let s='';
+  for(let i=0;i<n;i++){const r=Math.floor(i/PER),c=i%PER;
+    const x=10+c*dx+Math.floor(c/5)*gap+(rnd(seed,i)-.5)*2.4,y=10+r*dy+(rnd(seed+7,i)-.5)*2.4;
+    const rx=4.6+rnd(seed+3,i)*1.2,ry=3.9+rnd(seed+5,i)*1.1;
+    s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${rnd(seed+9,i)<.35?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"/>`}
+  for(let r=0;r<rows;r++){const v=Math.min((r+1)*PER,n);s+=`<text x="${W-2}" y="${14+r*dy}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55" font-family="system-ui">${v}</text>`}
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*1.35}px">${s}</svg>`;
+}
+
+const tree=()=>S.trees[S.cur];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const pct=(v,t)=>t?(v/t*100).toFixed(1)+' %':'–';
+
+function renderTabs(){
+  $('tabs').innerHTML=S.trees.map((t,i)=>`<button data-i="${i}" class="${i===S.cur?'on':''}">Árbol ${t.n} · ${sum(t.c)}</button>`).join('')+'<button class="add" data-add="1">+ Árbol</button>';
+}
+function renderCal(k){
+  const t=tree(),tot=sum(t.c),el=$('cal'+k);
+  el.querySelector('.num').innerHTML=`${t.c[k]}<small>${pct(t.c[k],tot)}</small>`;
+  el.querySelector('.dots').innerHTML=dotsSVG(t.c[k],t.n*31+k*7);
+}
+function renderSheet(){
+  const t=tree();
+  $('tName').textContent='Árbol '+t.n;
+  $('sheet').innerHTML=CALS.map((c,k)=>`<div class="cal" id="cal${k}"><div class="top"><span class="lab">${LBL[k]}</span><span style="display:flex;align-items:center"><span class="num"></span><button class="minus" data-m="${k}" aria-label="Quitar un fruto de ${LBL[k]}">−</button></span></div><div class="dots"></div></div>`).join('');
+  CALS.forEach((_,k)=>renderCal(k));renderTotals();
+}
+function renderTotals(){
+  const t=tree(),tot=sum(t.c);
+  $('tInfo').textContent=tot+' frutos · '+S.trees.length+(S.trees.length>1?' árboles':' árbol');
+  $('padTot').textContent=tot+' frutos';
+  $('keys').innerHTML=CALS.map((c,k)=>`<button class="k" data-k="${k}">${LBL[k].replace(' mm','')}<small>${t.c[k]}</small></button>`).join('');
+}
+
+let flashT;
+function add(k,delta){
+  const t=tree();if(delta<0&&!t.c[k])return;
+  t.c[k]+=delta;
+  if(delta>0){S.undo.push([S.cur,k]);if(S.undo.length>500)S.undo.shift();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  renderCal(k);CALS.forEach((_,j)=>j!==k&&($('cal'+j).querySelector('.num small').textContent=pct(t.c[j],sum(t.c))));
+  renderTotals();renderTabs();
+  const el=$('cal'+k);el.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>el.classList.remove('flash'),180);
+  save();
+}
+function undo(){
+  const u=S.undo.pop();if(!u){toast('Nada que deshacer');return}
+  const [ti,k]=u;if(!S.trees[ti]||!S.trees[ti].c[k])return undo();
+  if(ti!==S.cur){S.cur=ti;renderAll()}
+  tree().c[k]--;renderCal(k);renderTotals();renderTabs();toast('Quitado 1 de '+LBL[k]);save();
+}
+
+// two-tap confirm instead of dialogs
+function confirmBtn(btn,label,fn){
+  if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;fn();return}
+  btn.dataset.arm=1;const old=btn.textContent;btn.textContent='Toca otra vez para confirmar';
+  setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=old}},3000);
+}
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1400)}
+
+// ---------- resumen ----------
+function totals(){const T=CALS.map((_,k)=>sum(S.trees.map(t=>t.c[k])));return{T,G:sum(T)}}
+function renderTable(){
+  const {T,G}=totals(),n=S.trees.length;
+  let h='<thead><tr><th>Árbol</th>'+CALS.map(c=>`<th>${esc(c)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
+  h+=S.trees.map(t=>`<tr><td>Árbol ${t.n}</td>${t.c.map(v=>`<td>${v}</td>`).join('')}<td><b>${sum(t.c)}</b></td></tr>`).join('');
+  h+=`</tbody><tfoot><tr><td>Total</td>${T.map(v=>`<td>${v}</td>`).join('')}<td>${G}</td></tr>`;
+  h+=`<tr><td>%</td>${T.map(v=>`<td>${pct(v,G)}</td>`).join('')}<td>100 %</td></tr>`;
+  h+=`<tr><td>Prom./árbol</td>${T.map(v=>`<td>${(v/n).toFixed(0)}</td>`).join('')}<td>${(G/n).toFixed(0)}</td></tr></tfoot>`;
+  $('tbl').innerHTML=h;
+}
+
+let canvasBlob=null;
+async function drawImage(){
+  try{await document.fonts.load('700 30px "Comic Relief"');await document.fonts.load('400 20px "Comic Relief"')}catch(e){}
+  const ink='#1e3296',soft='#5b6795',F=(s,b)=>`${b?'700 ':''}${s}px "Comic Relief","Comic Sans MS",cursive`;
+  const dx=8.2,g=4,dy=9,colW=Math.ceil(PER*dx+3*g+22),L=30,x0=110,totW=150;
+  const xs=[x0];for(let i=0;i<6;i++)xs.push(xs[i]+colW);xs.push(xs[6]+totW);
+  const W=xs[7]+30,yt=86,yh=148;
+  const hs=S.trees.map(t=>Math.max(Math.ceil(Math.max(...t.c,1)/PER)*dy+26,80));
+  const ys=[yh];hs.forEach(h=>ys.push(ys[ys.length-1]+h));
+  const yf=ys[ys.length-1],foot=[yf,yf+64,yf+128,yf+192],H=foot[3]+70;
+  const cv=document.createElement('canvas'),sc=2;cv.width=W*sc;cv.height=H*sc;
+  const c=cv.getContext('2d');c.scale(sc,sc);
+  c.fillStyle='#f7f7f2';c.fillRect(0,0,W,H);c.strokeStyle='#dde3ef';c.lineWidth=1;
+  for(let x=0;x<W;x+=22){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
+  for(let y=0;y<H;y+=22){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  let seed=1;const line=(x1,y1,x2,y2,w)=>{c.strokeStyle=ink;c.lineWidth=w||2.6;c.lineJoin='round';c.beginPath();for(let i=0;i<=10;i++){const t=i/10;const jx=(rnd(seed,i)-.5)*2,jy=(rnd(seed+1,i)-.5)*2;i?c.lineTo(x1+(x2-x1)*t+jx,y1+(y2-y1)*t+jy):c.moveTo(x1+jx,y1+jy)}seed+=3;c.stroke()};
+  const txt=(s,x,y,f,al,col)=>{c.font=f;c.fillStyle=col||ink;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)};
+  const m=S.meta,sub=[m.fundo,m.lote&&('Lote '+m.lote),m.variedad,m.fecha&&m.fecha.split('-').reverse().join('/'),m.evaluador].filter(Boolean).join('  ·  ');
+  txt('Conteo de frutos por calibre',W/2,30,F(28,1));
+  if(sub)txt(sub,W/2,60,F(17),'center',soft);
+  [yt,yh,...ys.slice(1)].forEach(y=>line(L,y,xs[7],y));
+  line(L,foot[1],xs[7],foot[1],2);line(L,foot[2],xs[7],foot[2],2);line(L,foot[3],xs[7],foot[3]);
+  [L,...xs].forEach(x=>line(x,yt,x,foot[3]));
+  txt('Árbol',(L+x0)/2,(yt+yh)/2,F(17));
+  LBL.forEach((l,i)=>txt(l,(xs[i]+xs[i+1])/2,(yt+yh)/2,F(19)));txt('TOTAL',(xs[6]+xs[7])/2,(yt+yh)/2,F(20,1));
+  S.trees.forEach((t,r)=>{
+    const cy=(ys[r]+ys[r+1])/2,cx=(L+x0)/2;
+    c.beginPath();c.lineWidth=2.4;c.strokeStyle=ink;c.arc(cx,cy,19,0,7);c.stroke();txt(String(t.n),cx,cy+1,F(22,1));
+    t.c.forEach((v,k)=>{for(let i=0;i<v;i++){const rr=Math.floor(i/PER),cc=i%PER,sd=t.n*31+k*7;
+      const x=xs[k]+12+cc*dx+Math.floor(cc/5)*g+(rnd(sd,i)-.5)*1.6,y=ys[r]+13+rr*dy+(rnd(sd+7,i)-.5)*1.6;
+      c.beginPath();c.ellipse(x,y,2.9+rnd(sd+3,i)*.7,2.5+rnd(sd+5,i)*.6,0,0,7);c.lineWidth=1.3;c.strokeStyle=ink;c.stroke();if(rnd(sd+9,i)<.35){c.fillStyle=ink;c.fill()}}});
+    txt(String(sum(t.c)),(xs[6]+xs[7])/2,cy,F(30,1));
+  });
+  const {T,G}=totals(),n=S.trees.length;
+  const rowsF=[['Total\nfrutos',T.map(String),String(G),30,1],['%',T.map(v=>pct(v,G)),'100 %',24,0],['Promedio\npor árbol',T.map(v=>(v/n).toFixed(0)),(G/n).toFixed(0),26,1]];
+  rowsF.forEach((rw,j)=>{const cy=(foot[j]+foot[j+1])/2;const ls=rw[0].split('\n');ls.forEach((s,q)=>txt(s,(L+x0)/2,cy+(q-(ls.length-1)/2)*18,F(15,1)));
+    rw[1].forEach((s,i)=>txt(s,(xs[i]+xs[i+1])/2,cy,F(rw[3],rw[4])));txt(rw[2],(xs[6]+xs[7])/2,cy,F(rw[3],1))});
+  txt('1 punto = 1 fruto  ·  20 frutos por línea',L,foot[3]+32,F(15),'left',soft);
+  return new Promise(res=>cv.toBlob(b=>{canvasBlob=b;if($('img').src.startsWith('blob:'))URL.revokeObjectURL($('img').src);$('img').src=URL.createObjectURL(b);res()},'image/png'));
+}
+
+function csv(){
+  const m=S.meta,rows=[['Fundo',m.fundo],['Lote',m.lote],['Variedad',m.variedad],['Fecha',m.fecha],['Evaluador',m.evaluador],[],['Arbol',...CALS,'Total']];
+  S.trees.forEach(t=>rows.push(['Arbol '+t.n,...t.c,sum(t.c)]));
+  const {T,G}=totals();rows.push(['Total',...T,G]);rows.push(['%',...T.map(v=>G?(v/G*100).toFixed(1):''),'100']);
+  return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
+}
+const fname=ext=>'Conteo_calibre_'+[S.meta.fundo,S.meta.lote&&'Lote'+S.meta.lote,S.meta.fecha].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'.'+ext;
+
+async function dl(data,ext){
+  const type=ext==='png'?'image/png':'text/csv';
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  const file=new File([blob],fname(ext),{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conteo por calibre'});return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado');
+}
+
+// ---------- vista ----------
+function route(){
+  const r=location.hash==='#resumen'?'resumen':'contar';
+  $('contar').hidden=r!=='contar';$('resumen').hidden=r!=='resumen';$('pad').hidden=r!=='contar';$('tabs').hidden=r!=='contar';
+  $('vC').className=r==='contar'?'on':'';$('vR').className=r==='resumen'?'on':'';
+  if(r==='resumen'){for(const k in S.meta){const el=$('m_'+k);if(el)el.value=S.meta[k]||''}renderTable();drawImage()}
+}
+function renderAll(){renderTabs();renderSheet()}
+
+// ---------- guardado ----------
+let saveT;
+function save(){S.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}},150)}
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+
+// ---------- voz ----------
+const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
+const TENS={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+const clsOf=v=>v<40?0:v<46?1:v<51?2:v<56?3:v<61?4:5;
+function tokens(txt){
+  let t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  t=t.replace(/(\d),(\d)/g,'$1.$2').replace(/(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)i(\w)/g,'$1 y $2');
+  const raw=t.match(/\d+(?:\.\d+)?|[a-zñ]+|[-x×]/g)||[];const out=[];
+  for(let i=0;i<raw.length;i++){const w=raw[i];
+    if(/^\d/.test(w)){out.push({n:parseFloat(w)});continue}
+    if(w in TENS){let v=TENS[w];if(raw[i+1]==='y'&&W1[raw[i+2]]!==undefined&&W1[raw[i+2]]<10){v+=W1[raw[i+2]];i+=2}else if(W1[raw[i+1]]!==undefined&&W1[raw[i+1]]<10){v+=W1[raw[i+1]];i++}out.push({n:v});continue}
+    if(w in W1){out.push({n:W1[w]});continue}
+    out.push({w});}
+  return out;
+}
+function parseVoice(txt){
+  const T=tokens(txt),acts=[];let last=null;
+  const isW=(k,...ws)=>T[k]&&ws.includes(T[k].w);
+  for(let i=0;i<T.length;i++){const t=T[i];
+    if(isW(i,'deshacer','borra','borrar','quita','quitar','elimina','eliminar','anula','anular','corrige')){acts.push({undo:1});last=null;continue}
+    if(isW(i,'siguiente','nuevo','otro')&&isW(i+1,'arbol','planta')){acts.push({tree:'new'});i++;last=null;continue}
+    if(isW(i,'arbol','planta')&&T[i+1]&&T[i+1].n!==undefined){acts.push({tree:T[i+1].n});i++;last=null;continue}
+    if(isW(i,'menos','menor','bajo')){let j=i+1;if(isW(j,'de','a','que'))j++;if(T[j]&&T[j].n>=30){last={c:0,k:1,v:'< '+T[j].n};acts.push(last);i=j;continue}}
+    if(isW(i,'mas','mayor','encima')&&T[i+1]&&!(T[i-1]&&T[i-1].n!==undefined)){let j=i+1;if(isW(j,'de','a','que'))j++;if(T[j]&&T[j].n>=55){last={c:5,k:1,v:'> '+T[j].n};acts.push(last);i=j;continue}}
+    if(isW(i,'por','x','veces')||(T[i].w==='×')){const m=T[i+1]&&T[i+1].n;if(last&&m>=1&&m<=50){last.k=m;i++}continue}
+    if(t.n!==undefined){let v=t.n;
+      if(isW(i+1,'coma','punto')&&T[i+2]&&T[i+2].n!==undefined&&T[i+2].n<10){v+=T[i+2].n/10;i+=2}
+      if(v<20||v>110){continue}
+      // rango "46 a 50" o "46 50": un solo fruto
+      let j=i+1;if(isW(j,'a','al','hasta')||(T[j]&&T[j].w==='-'))j++;
+      if(j>i+1&&T[j]&&T[j].n!==undefined&&T[j].n-v>=3&&T[j].n-v<=6){i=j}
+      if(isW(i+1,'a')&&isW(i+2,'mas')){if(v>=60)v=61;i+=2}
+      last={c:clsOf(v),k:1,v:String(v)};acts.push(last);continue}
+  }
+  return acts;
+}
+function vlog(msg,bad){const d=document.createElement('div');d.textContent=msg;if(bad)d.className='bad';const L=$('vlog');L.prepend(d);while(L.children.length>4)L.lastChild.remove()}
+function applyVoice(txt){
+  txt=txt.trim();if(!txt)return;
+  const acts=parseVoice(txt);
+  if(!acts.length){vlog('«'+txt+'» → no entendí un diámetro',1);return}
+  const parts=[];
+  for(const a of acts){
+    if(a.undo){undo();parts.push('deshacer');continue}
+    if(a.tree){if(a.tree==='new'){const n=Math.max(0,...S.trees.map(t=>t.n))+1;S.trees.push({n,c:[0,0,0,0,0,0]});S.cur=S.trees.length-1}
+      else{let i=S.trees.findIndex(t=>t.n===a.tree);if(i<0){S.trees.push({n:a.tree,c:[0,0,0,0,0,0]});i=S.trees.length-1}S.cur=i}
+      renderAll();save();parts.push('Árbol '+tree().n);continue}
+    for(let q=0;q<a.k;q++)add(a.c,1);
+    parts.push(a.v+' → '+CALS[a.c]+(a.k>1?' ×'+a.k:''));
+  }
+  vlog('«'+txt+'»  '+parts.join(' · '));
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let REC=null,listening=false,lock=null;
+function micState(st){const on=st!=='idle';$('mic').classList.toggle('on',on);$('micTxt').textContent=on?'Parar':'Voz';$('voice').hidden=!on&&!$('vlog').children.length;if(!on)$('live').textContent='Toca Voz para seguir dictando'}
+async function keepAwake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+function listen(){
+  REC=new SR();REC.lang='es-PE';REC.continuous=false;REC.interimResults=true;REC.maxAlternatives=1;
+  REC.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){$('live').textContent='…';applyVoice(r[0].transcript)}else interim+=r[0].transcript}if(interim)$('live').textContent=interim};
+  REC.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;toast('Sin permiso de micrófono')}else if(e.error==='network'){listening=false;toast('La voz necesita internet')}else if(e.error==='audio-capture'){listening=false;toast('No se encontró micrófono')}};
+  REC.onend=()=>{if(listening){setTimeout(()=>{if(listening)try{listen()}catch(e){listening=false;micState('idle')}},150)}else{micState('idle');keepAwake(false)}};
+  REC.start();
+}
+$('mic').addEventListener('click',()=>{
+  if(!SR){toast('Este navegador no tiene voz: abre la app en Chrome');return}
+  if(listening){listening=false;try{REC&&REC.stop()}catch(e){}micState('idle');keepAwake(false);return}
+  listening=true;$('voice').hidden=false;$('live').textContent='Escuchando… di el diámetro, por ejemplo «47, 52, 48»';micState('listening');keepAwake(true);
+  try{listen()}catch(e){listening=false;micState('idle');toast('No se pudo iniciar la voz')}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){listening=false;try{REC.stop()}catch(e){}micState('idle')}});
+if(!SR)$('mic').style.opacity=.5;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- eventos ----------
+$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(+b.dataset.k,1)});
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)add(+b.dataset.m,-1)});
+$('undo').addEventListener('click',undo);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){const n=Math.max(0,...S.trees.map(t=>t.n))+1;S.trees.push({n,c:[0,0,0,0,0,0]});S.cur=S.trees.length-1;renderAll();save();
+    setTimeout(()=>$('tabs').scrollTo({left:9999,behavior:'smooth'}),30);window.scrollTo(0,0);return}
+  S.cur=+b.dataset.i;renderAll();save();window.scrollTo(0,0)});
+$('delTree').addEventListener('click',e=>confirmBtn(e.currentTarget,'Quitar este árbol',()=>{
+  if(S.trees.length===1){S.trees[0].c=[0,0,0,0,0,0]}else{S.trees.splice(S.cur,1);S.cur=Math.max(0,S.cur-1)}
+  S.undo=[];renderAll();save();toast('Árbol quitado')}));
+$('reset').addEventListener('click',e=>confirmBtn(e.currentTarget,'Nuevo conteo',()=>{const m=S.meta;S=fresh();S.meta={...m,fecha:today()};renderAll();save();location.hash='#contar';toast('Conteo nuevo')}));
+document.querySelectorAll('.meta input').forEach(el=>el.addEventListener('input',()=>{S.meta[el.id.slice(2)]=el.value;save();clearTimeout(el._t);el._t=setTimeout(drawImage,500)}));
+$('savePng').addEventListener('click',()=>canvasBlob?dl(canvasBlob,'png'):toast('Espera un momento'));
+$('saveCsv').addEventListener('click',()=>dl(csv(),'csv'));
+window.addEventListener('hashchange',route);
+
+renderAll();route();
+}
+</script>
+</body>
+</html>
