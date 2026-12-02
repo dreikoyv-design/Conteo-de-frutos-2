@@ -13,54 +13,68 @@
 <link href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: libreta de campo, práctica, sin adornos; se usa con una mano bajo el sol.
+VOICE: libreta de campo, práctica; se usa con una mano bajo el sol.
 IDEA: la cartilla cuadriculada con tinta azul donde cada fruto es un puntito.
-PICTURE: la propia hoja: bloques por calibre con puntos en líneas de 20.
+PICTURE: la propia hoja: bloques por calibre con puntos en líneas de 20; en Cosecha, el calendario de toneladas.
 COLOUR and TYPE: papel cuadriculado + tinta azul; Comic Relief para números y títulos.
-LAYOUT: pestañas de árboles arriba, hoja al centro, teclado de calibres fijo abajo.
+LAYOUT: lote y árboles arriba, hoja al centro, teclado de calibres fijo abajo.
 */
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f2,#0f1524);--grid:light-dark(#dde3ef,#1c2540);--ink:light-dark(#1e3296,#a9bbff);--ink2:light-dark(#5b6795,#7f8fc4);--card:light-dark(#ffffffd0,#141c33d0);--btn:light-dark(#1e3296,#3550c8);--btnInk:#fff;--hi:light-dark(#e8edff,#1f2a52);--warn:#c1121f}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f2,#0f1524);--grid:light-dark(#dde3ef,#1c2540);--ink:light-dark(#1e3296,#a9bbff);--ink2:light-dark(#5b6795,#8392c8);--card:light-dark(#ffffffd9,#141c33e0);--btn:light-dark(#1e3296,#3550c8);--hi:light-dark(#e8edff,#1f2a52);--warn:#c1121f;--ok:light-dark(#1d7a3a,#6fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
 .hand{font-family:"Comic Relief","Comic Sans MS",cursive}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 12px 0}
-h1{font:700 19px/1.1 "Comic Relief",cursive;margin:0 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}
-#sync{font:400 12px system-ui;color:var(--ink2);white-space:nowrap}
-nav.views{display:flex;gap:6px;margin-bottom:8px}
-nav.views a{flex:1;text-align:center;padding:9px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:8px 12px 0}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.top select{flex:1;font:700 16px "Comic Relief",cursive;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:44px}
+.top button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;padding:0 12px;white-space:nowrap}
+.top.two select{font:600 15px system-ui;min-height:40px;padding:6px 8px}
+#sync{font-size:11px;color:var(--ink2);white-space:nowrap}
+nav.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+nav.views a{text-align:center;padding:8px 4px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 nav.views a.on{background:var(--ink);color:var(--bg)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .tabs button{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:20px;background:transparent;color:var(--ink);font:700 15px "Comic Relief",cursive}
 .tabs button.on{background:var(--ink);color:var(--bg)}
 .tabs button.add{border-style:dashed}
-main{padding:12px 12px 230px;max-width:760px;margin:0 auto}
-.tree-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px}
+main{padding:12px 12px 240px;max-width:780px;margin:0 auto}
+main.nopad{padding-bottom:40px}
+.tree-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px;gap:8px}
 .tree-head b{font:700 26px "Comic Relief",cursive}
-.tree-head span{color:var(--ink2);font-size:14px}
+.tree-head span{color:var(--ink2);font-size:14px;text-align:right}
 .cal{background:var(--card);border:2px solid var(--ink);border-radius:6px;margin-bottom:10px;padding:8px 10px 10px}
 .cal.flash{background:var(--hi)}
-.cal .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cal .row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .cal .lab{font:700 17px "Comic Relief",cursive}
 .cal .num{font:700 20px "Comic Relief",cursive;white-space:nowrap}
 .cal .num small{font:400 13px system-ui;color:var(--ink2);margin-left:6px}
 .cal svg{display:block;width:100%;height:auto;margin-top:6px}
 .cal .empty{color:var(--ink2);font-size:13px;margin-top:4px}
 .pad{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--ink);padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
-.pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:760px;margin:0 auto}
-.pad .k{min-height:58px;border:0;border-radius:12px;background:var(--btn);color:var(--btnInk);font:700 17px "Comic Relief",cursive;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:780px;margin:0 auto}
+.pad .k{min-height:58px;border:0;border-radius:12px;background:var(--btn);color:#fff;font:700 17px "Comic Relief",cursive;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .pad .k small{font:600 12px system-ui;opacity:.85}
 .pad .k:active{transform:scale(.96);filter:brightness(1.2)}
-.pad .row{display:flex;gap:7px;max-width:760px;margin:7px auto 0}
+.pad .row{display:flex;gap:7px;max-width:780px;margin:7px auto 0}
 .pad .row button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:600;font-size:15px}
 .pad .row .tot{flex:1.2;display:flex;align-items:center;justify-content:center;font:700 17px "Comic Relief",cursive}
+.mic{flex:0 0 auto!important;min-width:92px;display:flex;align-items:center;justify-content:center;gap:6px}
+.mic svg{width:18px;height:18px}
+.mic.on{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.voice{max-width:780px;margin:0 auto 7px;border:2px dashed var(--ink);border-radius:10px;padding:6px 10px;font-size:14px;background:var(--card)}
+.voice .live{font-style:italic;color:var(--ink2);min-height:1.3em}
+.voice .log{display:flex;flex-direction:column;gap:2px;max-height:66px;overflow:hidden}
+.voice .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice .log .bad{color:var(--warn)}
 .minus{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;min-width:36px;min-height:32px;font-weight:700;margin-left:8px}
 .danger{color:var(--warn)!important;border-color:var(--warn)!important}
 .sec{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;margin-bottom:14px}
 .sec h2{font:700 19px "Comic Relief",cursive;margin:0 0 10px}
-.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.meta label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
-.meta input{font-size:16px;padding:9px;border:1.5px solid var(--ink2);border-radius:8px;background:transparent;color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.form label{font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.form input{font-size:16px;padding:9px;border:1.5px solid var(--ink2);border-radius:8px;background:transparent;color:var(--ink);width:100%}
+.form .full{grid-column:1/-1}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border:1.5px solid var(--ink);padding:6px 5px;text-align:right;white-space:nowrap}
@@ -68,30 +82,42 @@ th{font:700 13px "Comic Relief",cursive;text-align:center}
 td:first-child,th:first-child{text-align:left}
 tfoot td{font-weight:700}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.btns button{flex:1 1 140px;min-height:46px;border:0;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;font-size:15px}
-.filebtn{flex:1 1 140px;min-height:46px;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btns button,.filebtn{flex:1 1 140px;min-height:46px;border:0;border-radius:10px;background:var(--btn);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:0 10px}
 .btns button.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
-#img{width:100%;height:auto;border:1.5px solid var(--ink2);border-radius:4px;background:#f7f7f2}
+.img{width:100%;height:auto;border:1.5px solid var(--ink2);border-radius:4px;background:#f7f7f2;display:block}
 .note{font-size:13px;color:var(--ink2);margin:8px 0 0}
-.mic{flex:0 0 auto!important;min-width:96px;display:flex;align-items:center;justify-content:center;gap:6px}
-.mic svg{width:18px;height:18px}
-.mic.on{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.7}}
-.voice{max-width:760px;margin:0 auto 7px;border:2px dashed var(--ink);border-radius:10px;padding:6px 10px;font-size:14px;background:var(--card)}
-.voice .live{font-style:italic;color:var(--ink2);min-height:1.3em}
-.voice .log{display:flex;flex-direction:column;gap:2px;max-height:66px;overflow:hidden}
-.voice .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.voice .log .bad{color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:240px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.warn{border:2px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:12px}
+.warn a{color:inherit;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seg button{min-height:42px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:8px 10px}
+.kpi span{display:block;font-size:12.5px;color:var(--ink2)}
+.kpi b{display:block;font:700 clamp(22px,6vw,30px)/1.1 "Comic Relief",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{font-size:12.5px;color:var(--ink2)}
+.kpi.big{grid-column:1/-1}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:22px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--ink)}
+.bar b{font:700 15px "Comic Relief",cursive;white-space:nowrap;text-align:right;min-width:6.5em}
+.ready{color:var(--ok);font-weight:700}
+#toast{position:fixed;left:50%;bottom:250px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:640px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.big{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1><span>Conteo por calibre</span><span id="sync">guardado en este celular</span></h1>
-  <nav class="views"><a href="#contar" id="vC">Contar</a><a href="#resumen" id="vR">Resumen e imagen</a></nav>
+  <div class="top two"><select id="fundoSel" aria-label="Fundo"></select><select id="varSel" aria-label="Variedad"></select></div>
+  <div class="top">
+    <select id="loteSel" aria-label="Lote"></select>
+    <button id="addLote">+ Lote</button>
+  </div>
+  <nav class="views"><a href="#contar" id="vC">Contar</a><a href="#resumen" id="vR">Resumen</a><a href="#cosecha" id="vK">Cosecha</a></nav>
   <div class="tabs" id="tabs"></div>
 </header>
 
@@ -101,167 +127,309 @@ tfoot td{font-weight:700}
   <div class="btns"><button class="ghost danger" id="delTree">Quitar este árbol</button></div>
 </main>
 
-<main id="resumen" hidden>
+<main id="resumen" class="nopad" hidden>
   <section class="sec">
-    <h2>Datos del conteo</h2>
-    <div class="meta">
-      <label>Fundo<input id="m_fundo" autocomplete="off"></label>
-      <label>Lote<input id="m_lote" autocomplete="off"></label>
-      <label>Variedad<input id="m_variedad" autocomplete="off"></label>
-      <label>Fecha<input id="m_fecha" type="date"></label>
-      <label style="grid-column:1/-1">Evaluador<input id="m_evaluador" autocomplete="off"></label>
+    <h2>Datos del lote</h2>
+    <div class="form">
+      <label class="full">Nombre del lote<input id="f_nombre" autocomplete="off" placeholder="Ej. LT.1"></label>
+      <label>Fundo<input id="f_fundo" autocomplete="off"></label>
+      <label>Variedad<input id="f_variedad" autocomplete="off"></label>
+      <label>Hectáreas del lote<input id="f_ha" type="number" inputmode="decimal" step="0.001" min="0" placeholder="Ej. 13.682"></label>
+      <label>Densidad (plantas/ha)<input id="f_dens" type="number" inputmode="numeric" step="1" min="0" placeholder="Ej. 416"></label>
+      <label>Fecha del conteo<input id="f_fecha" type="date"></label>
+      <label>Evaluador<input id="f_evaluador" autocomplete="off"></label>
     </div>
+    <p class="note">Hectáreas y densidad se llenan una sola vez por lote; con eso se calcula la Cosecha.</p>
   </section>
   <section class="sec">
     <h2>Resumen por árbol</h2>
     <div class="scroll"><table id="tbl"></table></div>
   </section>
   <section class="sec">
-    <h2>Boceto (20 frutos por línea)</h2>
-    <img id="img" alt="Boceto del conteo por calibre">
-    <div class="btns">
-      <button id="savePng">Compartir / guardar imagen</button>
-      <button id="saveCsv" class="ghost">Compartir CSV</button>
-    </div>
-    <p class="note"><b>Por voz:</b> toca «Voz» y di solo el diámetro de cada fruto, sin decir milímetros: «40.5, 47.3, 52…». También: «46 por 3» (3 frutos), «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
-    <p class="note" id="dlNote">Con «Compartir» la mandas directo por WhatsApp o la guardas. También puedes mantener presionada la imagen.</p>
+    <h2>Boceto del lote (20 frutos por línea)</h2>
+    <img id="img" class="img" alt="Boceto del conteo por calibre">
+    <div class="btns"><button id="savePng">Compartir imagen</button><button id="saveCsv" class="ghost">Compartir CSV</button></div>
+    <p class="note">También puedes mantener presionada la imagen para guardarla.</p>
+    <p class="note"><b>Por voz:</b> toca «Voz» y di solo el diámetro de cada fruto, sin decir milímetros: «40.5, 47.3, 52…». También: «46 por 3», «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
   </section>
   <section class="sec">
     <h2>Importar conteos (CSV)</h2>
-    <p class="note" style="margin:0 0 4px">Carga el CSV de la app (tuyo o de un evaluador). Sus árboles se agregan a los que ya tienes.</p>
+    <p class="note" style="margin:0 0 4px">Carga el CSV de la app (tuyo o de un evaluador). <b>Se suma a lo que ya tienes:</b> no borra otros fundos ni lotes, agrega los árboles nuevos y, si cargas el mismo archivo otra vez, no se duplica.</p>
     <div class="btns"><label class="filebtn" for="impFile">Importar CSV</label><input type="file" id="impFile" accept=".csv,.txt,text/csv,text/plain" hidden></div>
   </section>
   <section class="sec">
-    <h2>Empezar de nuevo</h2>
-    <p class="note" style="margin:0 0 4px">Borra todos los árboles y conteos de esta hoja. Guarda la imagen antes.</p>
-    <div class="btns"><button class="ghost danger" id="reset">Nuevo conteo</button></div>
+    <h2>Borrar</h2>
+    <p class="note" style="margin:0 0 4px">Guarda la imagen o el CSV antes de borrar.</p>
+    <div class="btns"><button class="ghost danger" id="delLote">Borrar este lote</button><button class="ghost danger" id="reset">Borrar todo</button></div>
+  </section>
+</main>
+
+<main id="cosecha" class="nopad" hidden>
+  <div class="seg" id="scope"><button data-s="lote" class="on">Este lote</button><button data-s="todos">Todos los lotes</button></div>
+  <div id="kOut"></div>
+  <section class="sec" id="supSec">
+    <h2>Supuestos de este lote</h2>
+    <div class="form">
+      <label>Crecimiento del fruto (mm/semana)<input id="f_grow" type="number" inputmode="decimal" step="0.1" min="0.1"></label>
+      <label>Calibre de cosecha (mm)<input id="f_target" type="number" inputmode="decimal" step="0.5" min="30"></label>
+      <label>Frutos por kg a la cosecha<input id="f_fpk" type="number" inputmode="decimal" step="0.1" min="1"></label>
+    </div>
+    <p class="note">Frutos por kg = 8 es lo que usa el Excel (unos 125 g por fruto). El crecimiento sale de tu calibración semanal; cámbialo cuando tengas el dato nuevo.</p>
+  </section>
+  <section class="sec">
+    <h2>Precios por época (S/ por kg)</h2>
+    <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <label>Dic – Ene<input id="p_0" type="number" inputmode="decimal" step="0.05" min="0"></label>
+      <label>Feb – Mar<input id="p_1" type="number" inputmode="decimal" step="0.05" min="0"></label>
+      <label>Abr – May<input id="p_2" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    </div>
+    <p class="note">Valen para todos los lotes. La fruta que se cosecha antes de diciembre usa el precio de Dic–Ene; la que pasa de mayo, el de Abr–May.</p>
+  </section>
+  <section class="sec">
+    <h2>Imagen del estimado</h2>
+    <img id="kImg" class="img" alt="Estimado de cosecha">
+    <div class="btns"><button id="saveKPng">Compartir imagen</button><button id="saveKCsv" class="ghost">Compartir CSV</button></div>
   </section>
 </main>
 
 <div class="pad" id="pad">
-  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando… di solo los números: «40.5, 47.3, 52»</div><div class="log" id="vlog"></div></div>
+  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando…</div><div class="log" id="vlog"></div></div>
   <div class="keys" id="keys"></div>
   <div class="row"><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Voz</span></button><button id="undo">↶ Deshacer</button><div class="tot hand" id="padTot">0 frutos</div></div>
 </div>
 <div id="toast"></div>
+<span id="sync" hidden></span>
 
 <script>
 {
 const CALS=['<40','40-45','46-50','51-55','56-60','61+'];
 const LBL=['< 40 mm','40 – 45 mm','46 – 50 mm','51 – 55 mm','56 – 60 mm','61+ mm'];
+const MID=[37.5,43,48,53,58,63]; // diámetro medio de cada rango (mm)
 const PER=20, KEY='conteoCalibre.v1';
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fresh=()=>({meta:{fundo:'',lote:'',variedad:'',fecha:today(),evaluador:''},trees:[{n:1,c:[0,0,0,0,0,0]}],cur:0,undo:[],updated:Date.now()});
-let S=fresh();
-try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.trees&&t.trees.length)S=t}catch(e){}
-S.undo=S.undo||[];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return Number.isFinite(n)?n:null};
+const f0=n=>n==null?'–':Math.round(n).toLocaleString('es-PE');
+const f1=n=>n==null?'–':n.toLocaleString('es-PE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=n=>n==null?'–':n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(v,t)=>t?(v/t*100).toFixed(1)+' %':'–';
+// ---------- fundos y lotes de la empresa (área en ha) ----------
+const FUNDOS=['Don Agostino','Punta Nueva','San Pedro','Pozo Alto'];
+const FLBL={'Don Agostino':'Don Agostino (Herbay Bajo)'};
+const CAT=[
+ ['Don Agostino','1B ST','Okitsu',2.64],['Don Agostino','2BST','Okitsu',3],['Don Agostino','3 ST','Okitsu',3.22],['Don Agostino','6 ST','Okitsu',3.06],['Don Agostino','7ST','Okitsu',4.32],['Don Agostino','9 C','Okitsu',1.3],['Don Agostino','12 ST','Okitsu',3.38],['Don Agostino','13 ST','Okitsu',2],
+ ['Don Agostino','9A','Owari',4.79],['Don Agostino','9B','Owari',1.89],['Don Agostino','10','Owari',4.94],
+ ['Don Agostino','2AST','Iwasaki',2.8],['Don Agostino','1A ST','Miowase',2.7],['Don Agostino','3M','Murcott',5.5],['Don Agostino','4M','Murcott',7.4],['Don Agostino','5M','Murcott',3.3],['Don Agostino','8M','Murcott',4],
+ ['Punta Nueva','LT.1','Okitsu',13.682],['Punta Nueva','LT.2','Okitsu',13.833],['Punta Nueva','LT.3','Okitsu',11.094],
+ ['Punta Nueva','LT.4','Owari',10.192],['Punta Nueva','LT.5','Owari',8.244],['Punta Nueva','LT.9','Owari',7.702],
+ ['Punta Nueva','LT.6','Limón Tahití',14.1],['Punta Nueva','LT.7','Limón Tahití',11.3],['Punta Nueva','LT.8','Limón Tahití',7.8],['Punta Nueva','LT.10','Limón Tahití',8.25],
+ ['Punta Nueva','LT.11','Belabela',15.1],['Punta Nueva','LT.12','W. Murcott',9.809],['Punta Nueva','LT.13 producción','W. Murcott',8],['Punta Nueva','LT.14','W. Murcott',6.723],['Punta Nueva','LT.15','W. Murcott',7.65],
+ ['San Pedro','SFOK','Okitsu',3.5],['San Pedro','KARA','W. Murcott',10],
+ ['Pozo Alto','OKITSU 1','Okitsu',8],['Pozo Alto','OKITSU 2','Okitsu',23],['Pozo Alto','OKITSU 3','Okitsu',19],['Pozo Alto','OWARI','Owari',27]
+].map(([fundo,nombre,variedad,ha])=>({fundo,nombre,variedad,ha}));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const FALIAS={pn:'Punta Nueva',puntanueva:'Punta Nueva',da:'Don Agostino',donagostino:'Don Agostino',herbay:'Don Agostino',herbaybajo:'Don Agostino',donagostinoherbaybajo:'Don Agostino',pa:'Pozo Alto',pozoalto:'Pozo Alto',sp:'San Pedro',sanpedro:'San Pedro'};
+const canonF=f=>FALIAS[norm(f)]||String(f||'').trim();
+const lkey=(f,n)=>norm(canonF(f))+'|'+norm(n);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const newTree=n=>({n,c:[0,0,0,0,0,0],id:uid()});
+const newLote=(base,cat)=>({nombre:cat?cat.nombre:'',fundo:cat?cat.fundo:(base?base.fundo:''),variedad:cat?cat.variedad:(base?base.variedad:''),ha:cat?String(cat.ha):'',dens:'',fecha:today(),evaluador:base?base.evaluador:'',grow:base?base.grow:1.5,target:base?base.target:55,fpk:base?base.fpk:8,trees:[newTree(1)],cur:0});
+const fresh=()=>({v:3,lotes:[],cl:-1,undo:[],scope:'lote',ff:'Punta Nueva',vf:'',precios:[2.6,2.0,1.5],updated:Date.now()});
 
-// stable jitter per dot
+function migrate(o){
+  if(!o||typeof o!=='object')return null;
+  let S2=null;
+  if(Array.isArray(o.lotes))S2=o;
+  else if(Array.isArray(o.trees)){const m=o.meta||{},l=newLote();Object.assign(l,{nombre:m.lote||'',fundo:m.fundo||'',variedad:m.variedad||'',fecha:m.fecha||today(),evaluador:m.evaluador||'',trees:o.trees.length?o.trees:l.trees,cur:o.cur||0});S2={lotes:[l],cl:0,undo:[],updated:o.updated||Date.now()}}
+  if(!S2)return null;
+  S2.lotes.forEach(l=>{l.fundo=canonF(l.fundo);(l.trees||[]).forEach(t=>{if(!t.id)t.id=uid()});if(!l.trees||!l.trees.length)l.trees=[newTree(1)];
+    const c=CAT.find(x=>lkey(x.fundo,x.nombre)===lkey(l.fundo,l.nombre));if(c){l.nombre=c.nombre;if(!l.variedad)l.variedad=c.variedad;if(!num(l.ha))l.ha=String(c.ha)}});
+  S2.lotes=S2.lotes.filter(l=>l.nombre||l.trees.some(t=>sum(t.c)));
+  S2.v=3;S2.undo=S2.undo||[];S2.precios=S2.precios||[2.6,2.0,1.5];
+  if(S2.ff===undefined){const l=S2.lotes[S2.cl||0];S2.ff=l&&FUNDOS.includes(l.fundo)?l.fundo:(S2.lotes.length?'':'Punta Nueva')}
+  if(S2.vf===undefined)S2.vf='';
+  S2.cl=S2.lotes.length?Math.min(S2.cl||0,S2.lotes.length-1):-1;
+  return S2;
+}
+let S=fresh();
+try{const t=migrate(JSON.parse(localStorage.getItem(KEY)||'null'));if(t)S=t}catch(e){}
+S.undo=S.undo||[];
+// lote abierto: si no hay ninguno, abrir el primero del filtro
+function lotesList(){ // catálogo + lotes propios, filtrados por fundo y variedad
+  const ff=S.ff,vf=norm(S.vf),out=[],seen=new Set();
+  CAT.forEach(c=>{if(ff&&c.fundo!==ff)return;if(vf&&norm(c.variedad)!==vf)return;const k=lkey(c.fundo,c.nombre);seen.add(k);out.push({k,cat:c})});
+  S.lotes.forEach((l,i)=>{const k=lkey(l.fundo,l.nombre);if(seen.has(k))return;if(ff&&canonF(l.fundo)!==ff)return;if(vf&&norm(l.variedad)!==vf)return;seen.add(k);out.push({k,own:i})});
+  return out;
+}
+function openKey(k){
+  let i=S.lotes.findIndex(l=>lkey(l.fundo,l.nombre)===k);
+  if(i<0){const c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);if(!c)return false;const l=newLote(S.lotes[S.cl],c);S.lotes.push(l);i=S.lotes.length-1}
+  S.cl=i;return true;
+}
+function ensureLote(){
+  if(S.cl>=0&&S.lotes[S.cl])return;
+  const L=lotesList();if(L.length)openKey(L[0].k);
+  if(S.cl<0||!S.lotes[S.cl]){S.lotes.push(newLote());S.cl=S.lotes.length-1}
+}
+ensureLote();
+
+const lote=()=>S.lotes[S.cl];
+const tree=()=>lote().trees[lote().cur];
+const loteName=(l,i)=>l.nombre||('Lote '+(i+1));
+const loteFull=(l,i)=>(l.fundo?l.fundo+' · ':'')+loteName(l,i);
 const rnd=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
 
 function dotsSVG(n,seed){
   if(!n)return '<div class="empty">Sin frutos aún</div>';
-  const dx=15,gap=7,dy=15,rows=Math.ceil(n/PER);
-  const W=PER*dx+3*gap+34,H=rows*dy+6;let s='';
+  const dx=15,gap=7,dy=15,rows=Math.ceil(n/PER),W=PER*dx+3*gap+34,H=rows*dy+6;let s='';
   for(let i=0;i<n;i++){const r=Math.floor(i/PER),c=i%PER;
     const x=10+c*dx+Math.floor(c/5)*gap+(rnd(seed,i)-.5)*2.4,y=10+r*dy+(rnd(seed+7,i)-.5)*2.4;
-    const rx=4.6+rnd(seed+3,i)*1.2,ry=3.9+rnd(seed+5,i)*1.1;
-    s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${rnd(seed+9,i)<.35?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"/>`}
-  for(let r=0;r<rows;r++){const v=Math.min((r+1)*PER,n);s+=`<text x="${W-2}" y="${14+r*dy}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55" font-family="system-ui">${v}</text>`}
+    s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(4.6+rnd(seed+3,i)*1.2).toFixed(1)}" ry="${(3.9+rnd(seed+5,i)*1.1).toFixed(1)}" fill="${rnd(seed+9,i)<.35?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7"/>`}
+  for(let r=0;r<rows;r++)s+=`<text x="${W-2}" y="${14+r*dy}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55" font-family="system-ui">${Math.min((r+1)*PER,n)}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*1.35}px">${s}</svg>`;
 }
 
-const tree=()=>S.trees[S.cur];
-const sum=a=>a.reduce((x,y)=>x+y,0);
-const pct=(v,t)=>t?(v/t*100).toFixed(1)+' %':'–';
-
+// ---------- render: cabecera ----------
+function varieties(){const v=new Set();CAT.forEach(c=>{if(!S.ff||c.fundo===S.ff)v.add(c.variedad)});S.lotes.forEach(l=>{if(l.variedad&&(!S.ff||canonF(l.fundo)===S.ff))v.add(l.variedad)});return[...v].sort()}
+function renderLoteSel(){
+  $('fundoSel').innerHTML=`<option value="">Todos los fundos</option>`+FUNDOS.map(f=>`<option value="${esc(f)}"${f===S.ff?' selected':''}>${esc(FLBL[f]||f)}</option>`).join('')+(S.lotes.some(l=>l.fundo&&!FUNDOS.includes(canonF(l.fundo)))?'':'');
+  const vs=varieties();if(S.vf&&!vs.some(v=>norm(v)===norm(S.vf)))S.vf='';
+  $('varSel').innerHTML=`<option value="">Todas las variedades</option>`+vs.map(v=>`<option value="${esc(v)}"${norm(v)===norm(S.vf)?' selected':''}>${esc(v)}</option>`).join('');
+  const cur=lote(),ck=lkey(cur.fundo,cur.nombre),L=lotesList();
+  if(!L.some(x=>x.k===ck))L.unshift({k:ck,own:S.cl});
+  const lab=x=>{const l=x.own!==undefined?S.lotes[x.own]:S.lotes.find(y=>lkey(y.fundo,y.nombre)===x.k),c=x.cat||l;
+    const fr=l?sum(l.trees.map(t=>sum(t.c))):0,nt=l?l.trees.filter(t=>sum(t.c)).length:0;
+    return (S.ff?'':(c.fundo?c.fundo+' · ':''))+(c.nombre||'Lote sin nombre')+(c.variedad?' · '+c.variedad:'')+(num(c.ha)?' · '+f2(num(c.ha))+' ha':'')+(nt?` · ${nt} árb · ${f0(fr)} fr`:'')};
+  $('loteSel').innerHTML=L.map(x=>`<option value="${esc(x.k)}"${x.k===ck?' selected':''}>${esc(lab(x))}</option>`).join('');
+}
 function renderTabs(){
-  $('tabs').innerHTML=S.trees.map((t,i)=>`<button data-i="${i}" class="${i===S.cur?'on':''}">Árbol ${t.n} · ${sum(t.c)}</button>`).join('')+'<button class="add" data-add="1">+ Árbol</button>';
+  const l=lote();
+  $('tabs').innerHTML=l.trees.map((t,i)=>`<button data-i="${i}" class="${i===l.cur?'on':''}">Árbol ${t.n} · ${sum(t.c)}</button>`).join('')+'<button class="add" data-add="1">+ Árbol</button>';
 }
 function renderCal(k){
-  const t=tree(),tot=sum(t.c),el=$('cal'+k);
+  const t=tree(),tot=sum(t.c),el=$('cal'+k);if(!el)return;
   el.querySelector('.num').innerHTML=`${t.c[k]}<small>${pct(t.c[k],tot)}</small>`;
-  el.querySelector('.dots').innerHTML=dotsSVG(t.c[k],t.n*31+k*7);
+  el.querySelector('.dots').innerHTML=dotsSVG(t.c[k],t.n*31+k*7+S.cl*101);
 }
 function renderSheet(){
   const t=tree();
   $('tName').textContent='Árbol '+t.n;
-  $('sheet').innerHTML=CALS.map((c,k)=>`<div class="cal" id="cal${k}"><div class="top"><span class="lab">${LBL[k]}</span><span style="display:flex;align-items:center"><span class="num"></span><button class="minus" data-m="${k}" aria-label="Quitar un fruto de ${LBL[k]}">−</button></span></div><div class="dots"></div></div>`).join('');
+  $('sheet').innerHTML=CALS.map((c,k)=>`<div class="cal" id="cal${k}"><div class="row1"><span class="lab">${LBL[k]}</span><span style="display:flex;align-items:center"><span class="num"></span><button class="minus" data-m="${k}" aria-label="Quitar un fruto de ${LBL[k]}">−</button></span></div><div class="dots"></div></div>`).join('');
   CALS.forEach((_,k)=>renderCal(k));renderTotals();
 }
 function renderTotals(){
-  const t=tree(),tot=sum(t.c);
-  $('tInfo').textContent=tot+' frutos · '+S.trees.length+(S.trees.length>1?' árboles':' árbol');
+  const l=lote(),t=tree(),tot=sum(t.c);
+  $('tInfo').textContent=loteFull(l,S.cl)+' · '+tot+' frutos';
   $('padTot').textContent=tot+' frutos';
   $('keys').innerHTML=CALS.map((c,k)=>`<button class="k" data-k="${k}">${LBL[k].replace(' mm','')}<small>${t.c[k]}</small></button>`).join('');
 }
+function renderAll(){renderLoteSel();renderTabs();renderSheet()}
 
 let flashT;
 function add(k,delta){
   const t=tree();if(delta<0&&!t.c[k])return;
   t.c[k]+=delta;
-  if(delta>0){S.undo.push([S.cur,k]);if(S.undo.length>500)S.undo.shift();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-  renderCal(k);CALS.forEach((_,j)=>j!==k&&($('cal'+j).querySelector('.num small').textContent=pct(t.c[j],sum(t.c))));
-  renderTotals();renderTabs();
-  const el=$('cal'+k);el.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>el.classList.remove('flash'),180);
+  if(delta>0){S.undo.push([S.cl,lote().cur,k]);if(S.undo.length>500)S.undo.shift();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  renderCal(k);CALS.forEach((_,j)=>{if(j!==k){const e=$('cal'+j);if(e)e.querySelector('.num small').textContent=pct(t.c[j],sum(t.c))}});
+  renderTotals();renderTabs();renderLoteSel();
+  const el=$('cal'+k);if(el){el.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>el.classList.remove('flash'),180)}
   save();
 }
 function undo(){
   const u=S.undo.pop();if(!u){toast('Nada que deshacer');return}
-  const [ti,k]=u;if(!S.trees[ti]||!S.trees[ti].c[k])return undo();
-  if(ti!==S.cur){S.cur=ti;renderAll()}
-  tree().c[k]--;renderCal(k);renderTotals();renderTabs();toast('Quitado 1 de '+LBL[k]);save();
+  const [li,ti,k]=u,L=S.lotes[li];if(!L||!L.trees[ti]||!L.trees[ti].c[k])return undo();
+  if(li!==S.cl||ti!==L.cur){S.cl=li;L.cur=ti;renderAll()}
+  tree().c[k]--;renderCal(k);renderTotals();renderTabs();renderLoteSel();toast('Quitado 1 de '+LBL[k]);save();
 }
-
-// two-tap confirm instead of dialogs
 function confirmBtn(btn,label,fn){
   if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;fn();return}
-  btn.dataset.arm=1;const old=btn.textContent;btn.textContent='Toca otra vez para confirmar';
-  setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=old}},3000);
+  btn.dataset.arm=1;btn.textContent='Toca otra vez para confirmar';
+  setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label}},3000);
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600)}
+
+// ---------- cálculos ----------
+function parseDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):new Date()}
+const fmtD=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+const mesKey=d=>d.getFullYear()*12+d.getMonth();
+const mesLbl=k=>MES[k%12]+' '+Math.floor(k/12);
+const EPOCAS=['Dic – Ene','Feb – Mar','Abr – May'];
+const epoca=m=>m===11||m===0||m===10?0:m===1||m===2?1:2;
+function precioMes(m){const p=num((S.precios||[])[epoca(m)]);return p}
+function calc(l){
+  const trees=l.trees.filter(t=>sum(t.c)>0),n=trees.length;
+  const tot=CALS.map((_,k)=>sum(trees.map(t=>t.c[k]))),T=sum(tot);
+  const perTree=trees.map(t=>sum(t.c));
+  const mean=n?T/n:0,sd=n>1?Math.sqrt(sum(perTree.map(v=>(v-mean)**2))/(n-1)):0;
+  const ha=num(l.ha),dens=num(l.dens),grow=num(l.grow)||1.5,target=num(l.target)||55,fpk=num(l.fpk)||8;
+  const ok=!!(ha&&dens);
+  const f0d=parseDate(l.fecha);
+  const cls=CALS.map((c,k)=>{
+    const fp=n?tot[k]/n:0;                       // frutos por planta en ese calibre
+    const tnha=dens?fp/fpk*dens/1000:null;       // = (frutos/8) × densidad / 1000, como el Excel
+    const tnl=tnha!=null&&ha?tnha*ha:null;
+    const wk=Math.max(0,(target-MID[k])/grow);
+    const d=new Date(f0d.getTime()+Math.round(wk*7)*864e5);
+    const pk=precioMes(d.getMonth());
+    return{k,fp,frac:T?tot[k]/T:0,tnha,tnl,wk,date:d,ready:wk===0,pk,val:tnl!=null&&pk!=null?tnl*1000*pk:null};
+  });
+  const kgPl=mean/fpk,tnha=dens?kgPl*dens/1000:null,tnl=tnha!=null&&ha?tnha*ha:null;
+  const months={},mval={};cls.forEach(c=>{if(!c.fp)return;const key=mesKey(c.date);months[key]=(months[key]||0)+(c.tnl??c.tnha??c.fp);if(c.val!=null)mval[key]=(mval[key]||0)+c.val});
+  const mk=Object.keys(months).map(Number).sort((a,b)=>a-b);
+  const peak=mk.length?mk.reduce((a,b)=>months[b]>months[a]?b:a):null;
+  const withF=cls.filter(c=>c.fp>0);const first=withF.length?withF.reduce((a,b)=>b.date<a.date?b:a):null;
+  return{n,T,tot,mean,sd,min:n?Math.min(...perTree):0,max:n?Math.max(...perTree):0,ha,dens,grow,target,fpk,ok,cls,kgPl,tnha,tnl,frutosHa:dens?mean*dens:null,
+    valor:tnl!=null&&cls.some(c=>c.val!=null)?sum(cls.map(c=>c.val||0)):null,months,mval,mk,peak,start:first?first.date:null,unit:ok?'TN':(dens?'TN/ha':'frutos/pl')};
 }
 
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1400)}
-
 // ---------- resumen ----------
-function totals(){const T=CALS.map((_,k)=>sum(S.trees.map(t=>t.c[k])));return{T,G:sum(T)}}
+function fillForm(){const l=lote();['nombre','fundo','variedad','ha','dens','fecha','evaluador','grow','target','fpk'].forEach(k=>{const el=$('f_'+k);if(el&&document.activeElement!==el)el.value=l[k]??''});[0,1,2].forEach(i=>{const el=$('p_'+i);if(document.activeElement!==el)el.value=(S.precios||[])[i]??''})}
 function renderTable(){
-  const {T,G}=totals(),n=S.trees.length;
+  const l=lote(),n=l.trees.length,T=CALS.map((_,k)=>sum(l.trees.map(t=>t.c[k]))),G=sum(T);
   let h='<thead><tr><th>Árbol</th>'+CALS.map(c=>`<th>${esc(c)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
-  h+=S.trees.map(t=>`<tr><td>Árbol ${t.n}</td>${t.c.map(v=>`<td>${v}</td>`).join('')}<td><b>${sum(t.c)}</b></td></tr>`).join('');
+  h+=l.trees.map(t=>`<tr><td>Árbol ${t.n}</td>${t.c.map(v=>`<td>${v}</td>`).join('')}<td><b>${sum(t.c)}</b></td></tr>`).join('');
   h+=`</tbody><tfoot><tr><td>Total</td>${T.map(v=>`<td>${v}</td>`).join('')}<td>${G}</td></tr>`;
   h+=`<tr><td>%</td>${T.map(v=>`<td>${pct(v,G)}</td>`).join('')}<td>100 %</td></tr>`;
   h+=`<tr><td>Prom./árbol</td>${T.map(v=>`<td>${(v/n).toFixed(0)}</td>`).join('')}<td>${(G/n).toFixed(0)}</td></tr></tfoot>`;
   $('tbl').innerHTML=h;
 }
 
-let canvasBlob=null;
-async function drawImage(){
-  try{await document.fonts.load('700 30px "Comic Relief"');await document.fonts.load('400 20px "Comic Relief"')}catch(e){}
-  const ink='#1e3296',soft='#5b6795',F=(s,b)=>`${b?'700 ':''}${s}px "Comic Relief","Comic Sans MS",cursive`;
-  const dx=8.2,g=4,dy=9,colW=Math.ceil(PER*dx+3*g+22),L=30,x0=110,totW=150;
-  const xs=[x0];for(let i=0;i<6;i++)xs.push(xs[i]+colW);xs.push(xs[6]+totW);
-  const W=xs[7]+30,yt=86,yh=148;
-  const hs=S.trees.map(t=>Math.max(Math.ceil(Math.max(...t.c,1)/PER)*dy+26,80));
-  const ys=[yh];hs.forEach(h=>ys.push(ys[ys.length-1]+h));
-  const yf=ys[ys.length-1],foot=[yf,yf+64,yf+128,yf+192],H=foot[3]+70;
-  const cv=document.createElement('canvas'),sc=2;cv.width=W*sc;cv.height=H*sc;
-  const c=cv.getContext('2d');c.scale(sc,sc);
+// ---------- canvas helpers ----------
+async function fontsReady(){try{await document.fonts.load('700 30px "Comic Relief"');await document.fonts.load('400 20px "Comic Relief"')}catch(e){}}
+function paper(W,H){
+  const cv=document.createElement('canvas'),sc=2;cv.width=W*sc;cv.height=H*sc;const c=cv.getContext('2d');c.scale(sc,sc);
   c.fillStyle='#f7f7f2';c.fillRect(0,0,W,H);c.strokeStyle='#dde3ef';c.lineWidth=1;
   for(let x=0;x<W;x+=22){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
   for(let y=0;y<H;y+=22){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
-  let seed=1;const line=(x1,y1,x2,y2,w)=>{c.strokeStyle=ink;c.lineWidth=w||2.6;c.lineJoin='round';c.beginPath();for(let i=0;i<=10;i++){const t=i/10;const jx=(rnd(seed,i)-.5)*2,jy=(rnd(seed+1,i)-.5)*2;i?c.lineTo(x1+(x2-x1)*t+jx,y1+(y2-y1)*t+jy):c.moveTo(x1+jx,y1+jy)}seed+=3;c.stroke()};
+  const ink='#1e3296',soft='#5b6795',F=(s,b)=>`${b?'700 ':''}${s}px "Comic Relief","Comic Sans MS",cursive`;
+  let seed=1;
+  const line=(x1,y1,x2,y2,w)=>{c.strokeStyle=ink;c.lineWidth=w||2.6;c.lineJoin='round';c.beginPath();for(let i=0;i<=10;i++){const t=i/10,jx=(rnd(seed,i)-.5)*2,jy=(rnd(seed+1,i)-.5)*2;i?c.lineTo(x1+(x2-x1)*t+jx,y1+(y2-y1)*t+jy):c.moveTo(x1+jx,y1+jy)}seed+=3;c.stroke()};
   const txt=(s,x,y,f,al,col)=>{c.font=f;c.fillStyle=col||ink;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)};
-  const m=S.meta,sub=[m.fundo,m.lote&&('Lote '+m.lote),m.variedad,m.fecha&&m.fecha.split('-').reverse().join('/'),m.evaluador].filter(Boolean).join('  ·  ');
-  txt('Conteo de frutos por calibre',W/2,30,F(28,1));
-  if(sub)txt(sub,W/2,60,F(17),'center',soft);
+  return{cv,c,ink,soft,F,line,txt};
+}
+const toBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+function setImg(id,blob){const im=$(id);if(im.src.startsWith('blob:'))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob)}
+function subLine(l){return[l.fundo,l.nombre,l.variedad,l.fecha&&l.fecha.split('-').reverse().join('/'),l.evaluador].filter(Boolean).join('  ·  ')}
+
+let bocetoBlob=null,cosechaBlob=null;
+async function drawBoceto(){
+  await fontsReady();const l=lote();
+  const dx=8.2,g=4,dy=9,colW=Math.ceil(PER*dx+3*g+22),L=30,x0=110,totW=150;
+  const xs=[x0];for(let i=0;i<6;i++)xs.push(xs[i]+colW);xs.push(xs[6]+totW);
+  const W=xs[7]+30,yt=86,yh=148;
+  const hs=l.trees.map(t=>Math.max(Math.ceil(Math.max(...t.c,1)/PER)*dy+26,80));
+  const ys=[yh];hs.forEach(h=>ys.push(ys[ys.length-1]+h));
+  const yf=ys[ys.length-1],foot=[yf,yf+64,yf+128,yf+192],H=foot[3]+70;
+  const {cv,c,ink,soft,F,line,txt}=paper(W,H);
+  txt('Conteo de frutos por calibre',W/2,30,F(28,1));const sub=subLine(l);if(sub)txt(sub,W/2,60,F(17),'center',soft);
   [yt,yh,...ys.slice(1)].forEach(y=>line(L,y,xs[7],y));
   line(L,foot[1],xs[7],foot[1],2);line(L,foot[2],xs[7],foot[2],2);line(L,foot[3],xs[7],foot[3]);
   [L,...xs].forEach(x=>line(x,yt,x,foot[3]));
-  txt('Árbol',(L+x0)/2,(yt+yh)/2,F(17));
-  LBL.forEach((l,i)=>txt(l,(xs[i]+xs[i+1])/2,(yt+yh)/2,F(19)));txt('TOTAL',(xs[6]+xs[7])/2,(yt+yh)/2,F(20,1));
-  S.trees.forEach((t,r)=>{
+  txt('Árbol',(L+x0)/2,(yt+yh)/2,F(17));LBL.forEach((s,i)=>txt(s,(xs[i]+xs[i+1])/2,(yt+yh)/2,F(19)));txt('TOTAL',(xs[6]+xs[7])/2,(yt+yh)/2,F(20,1));
+  l.trees.forEach((t,r)=>{
     const cy=(ys[r]+ys[r+1])/2,cx=(L+x0)/2;
     c.beginPath();c.lineWidth=2.4;c.strokeStyle=ink;c.arc(cx,cy,19,0,7);c.stroke();txt(String(t.n),cx,cy+1,F(22,1));
     t.c.forEach((v,k)=>{for(let i=0;i<v;i++){const rr=Math.floor(i/PER),cc=i%PER,sd=t.n*31+k*7;
@@ -269,59 +437,182 @@ async function drawImage(){
       c.beginPath();c.ellipse(x,y,2.9+rnd(sd+3,i)*.7,2.5+rnd(sd+5,i)*.6,0,0,7);c.lineWidth=1.3;c.strokeStyle=ink;c.stroke();if(rnd(sd+9,i)<.35){c.fillStyle=ink;c.fill()}}});
     txt(String(sum(t.c)),(xs[6]+xs[7])/2,cy,F(30,1));
   });
-  const {T,G}=totals(),n=S.trees.length;
-  const rowsF=[['Total\nfrutos',T.map(String),String(G),30,1],['%',T.map(v=>pct(v,G)),'100 %',24,0],['Promedio\npor árbol',T.map(v=>(v/n).toFixed(0)),(G/n).toFixed(0),26,1]];
-  rowsF.forEach((rw,j)=>{const cy=(foot[j]+foot[j+1])/2;const ls=rw[0].split('\n');ls.forEach((s,q)=>txt(s,(L+x0)/2,cy+(q-(ls.length-1)/2)*18,F(15,1)));
+  const T=CALS.map((_,k)=>sum(l.trees.map(t=>t.c[k]))),G=sum(T),n=l.trees.length;
+  [['Total\nfrutos',T.map(String),String(G),30,1],['%',T.map(v=>pct(v,G)),'100 %',24,0],['Promedio\npor árbol',T.map(v=>(v/n).toFixed(0)),(G/n).toFixed(0),26,1]].forEach((rw,j)=>{
+    const cy=(foot[j]+foot[j+1])/2,ls=rw[0].split('\n');ls.forEach((s,q)=>txt(s,(L+x0)/2,cy+(q-(ls.length-1)/2)*18,F(15,1)));
     rw[1].forEach((s,i)=>txt(s,(xs[i]+xs[i+1])/2,cy,F(rw[3],rw[4])));txt(rw[2],(xs[6]+xs[7])/2,cy,F(rw[3],1))});
   txt('1 punto = 1 fruto  ·  20 frutos por línea',L,foot[3]+32,F(15),'left',soft);
-  return new Promise(res=>cv.toBlob(b=>{canvasBlob=b;if($('img').src.startsWith('blob:'))URL.revokeObjectURL($('img').src);$('img').src=URL.createObjectURL(b);res()},'image/png'));
+  bocetoBlob=await toBlob(cv);setImg('img',bocetoBlob);
 }
 
+// ---------- cosecha ----------
+let scope=S.scope||'lote';
+function scoped(){return S.lotes.map((l,i)=>({l,i,r:calc(l)})).filter(x=>x.r.n&&(!S.ff||canonF(x.l.fundo)===S.ff)&&(!S.vf||norm(x.l.variedad)===norm(S.vf)))}
+function scopeName(){return[S.ff?(FLBL[S.ff]||S.ff):'todos los fundos',S.vf||''].filter(Boolean).join(' · ')}
+function kpi(label,val,sub,big){return`<div class="kpi${big?' big':''}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`}
+function barsHTML(months,mk,unit,fmt){
+  const mx=Math.max(...mk.map(k=>months[k]),1e-9),tot=sum(mk.map(k=>months[k]));
+  return '<div class="bars">'+mk.map(k=>`<div class="bar"><span>${mesLbl(k)}</span><div class="tr"><div class="fl" style="width:${(months[k]/mx*100).toFixed(1)}%"></div></div><b>${fmt(months[k])} ${unit}<small style="font:400 12px system-ui;color:var(--ink2)"> · ${(months[k]/tot*100).toFixed(0)}%</small></b></div>`).join('')+'</div>';
+}
+function renderCosecha(){
+  fillForm();
+  document.querySelectorAll('#scope button').forEach(b=>b.classList.toggle('on',b.dataset.s===scope));
+  $('supSec').hidden=scope!=='lote';
+  let h='';
+  if(scope==='lote'){
+    const l=lote(),r=calc(l),nm=esc(loteName(l,S.cl));
+    if(!r.n){$('kOut').innerHTML=`<div class="warn">Todavía no hay frutos contados en ${nm}.</div>`;return}
+    if(!r.ok)h+=`<div class="warn">Para calcular toneladas falta ${!r.ha&&!r.dens?'hectáreas y densidad':!r.ha?'hectáreas':'densidad'} de ${nm}. Llénalo en <a href="#resumen">Resumen → Datos del lote</a>.</div>`;
+    h+='<div class="kpis">';
+    h+=kpi('Toneladas estimadas en el lote',r.tnl!=null?f1(r.tnl)+' TN':'–',r.ha?f2(r.ha)+' ha':'',true);
+    h+=kpi('Toneladas por hectárea',r.tnha!=null?f1(r.tnha):'–','TN/ha');
+    h+=kpi('Cosecha principal',r.peak!=null?mesLbl(r.peak):'–',r.start?'desde '+fmtD(r.start):'');
+    h+=kpi('Frutos por planta',f0(r.mean),`${r.n} plantas · ${f0(r.min)} a ${f0(r.max)}`);
+    h+=kpi('Kg por planta',f1(r.kgPl),f1(r.fpk)+' frutos/kg');
+    h+=kpi('Frutos por hectárea',r.frutosHa!=null?f0(r.frutosHa):'–',r.dens?f0(r.dens)+' plantas/ha':'');
+    h+=kpi('Frutos en el lote',r.frutosHa!=null&&r.ha?f0(r.frutosHa*r.ha):'–','');
+    if(r.valor!=null)h+=kpi('Valor estimado',`S/ ${f0(r.valor)}`,'precio por época: '+(S.precios||[]).map((p,i)=>EPOCAS[i]+' S/ '+(num(p)??'–')).join(' · '),true);
+    h+='</div>';
+    h+=`<section class="sec"><h2>Cuándo se cosecha cada calibre</h2><p class="note" style="margin:0 0 8px">Semanas para llegar a ${f1(r.target)} mm creciendo ${f1(r.grow)} mm/semana, desde el conteo del ${fmtD(parseDate(l.fecha))}.</p><div class="scroll"><table><thead><tr><th>Calibre</th><th>Frutos/planta</th><th>%</th><th>TN/ha</th><th>TN lote</th><th>Semanas</th><th>Fecha aprox.</th><th>S/ por kg</th><th>Valor S/</th></tr></thead><tbody>`;
+    h+=r.cls.map(c=>`<tr><td>${esc(CALS[c.k])} mm</td><td>${f0(c.fp)}</td><td>${(c.frac*100).toFixed(1)} %</td><td>${c.tnha!=null?f2(c.tnha):'–'}</td><td>${c.tnl!=null?f1(c.tnl):'–'}</td><td>${c.ready?'<span class="ready">ya</span>':f1(c.wk)}</td><td>${c.fp?(c.ready?'<span class="ready">lista</span>':fmtD(c.date)):'–'}</td><td>${c.fp&&c.pk!=null?f2(c.pk):'–'}</td><td>${c.fp&&c.val!=null?f0(c.val):'–'}</td></tr>`).join('');
+    h+=`</tbody><tfoot><tr><td>Total</td><td>${f0(r.mean)}</td><td>100 %</td><td>${r.tnha!=null?f2(r.tnha):'–'}</td><td>${r.tnl!=null?f1(r.tnl):'–'}</td><td></td><td></td><td></td><td>${r.valor!=null?f0(r.valor):'–'}</td></tr></tfoot></table></div></section>`;
+    const unit=r.ok?'TN':(r.dens?'TN/ha':'fr/pl'),fmt=r.ok||r.dens?f1:f0;
+    h+=`<section class="sec"><h2>Calendario de cosecha</h2>${barsHTML(r.months,r.mk,unit,fmt)}</section>`;
+  }else{
+    const rs=scoped();
+    if(!rs.length){$('kOut').innerHTML=`<div class="warn">Todavía no hay frutos contados en ${esc(scopeName())}.</div>`;return}
+    const miss=rs.filter(x=>!x.r.ok).map(x=>esc(loteFull(x.l,x.i)));
+    if(miss.length)h+=`<div class="warn">Faltan hectáreas o densidad en: ${miss.join(', ')}. Llénalo en Resumen → Datos del lote. Esos lotes no suman toneladas.</div>`;
+    const okr=rs.filter(x=>x.r.ok),TT=sum(okr.map(x=>x.r.tnl)),HA=sum(okr.map(x=>x.r.ha)),V=sum(okr.map(x=>x.r.valor||0));
+    const months={};okr.forEach(x=>x.r.mk.forEach(k=>months[k]=(months[k]||0)+x.r.months[k]));const mk=Object.keys(months).map(Number).sort((a,b)=>a-b);
+    const peak=mk.length?mk.reduce((a,b)=>months[b]>months[a]?b:a):null;
+    h+='<div class="kpis">'+kpi('Toneladas estimadas (todos los lotes)',okr.length?f1(TT)+' TN':'–',f2(HA)+' ha con datos',true)+kpi('Promedio',HA?f1(TT/HA):'–','TN/ha')+kpi('Cosecha principal',peak!=null?mesLbl(peak):'–','')+(V?kpi('Valor estimado',`S/ ${f0(V)}`,'',true):'')+'</div>';
+    h+=`<p class="note" style="margin:-4px 0 10px">Mostrando: ${esc(scopeName())}. Cambia el fundo o la variedad arriba para filtrar.</p><section class="sec"><h2>Por lote</h2><div class="scroll"><table><thead><tr><th>Lote</th><th>Ha</th><th>Pl/ha</th><th>Plantas</th><th>Frutos/pl</th><th>TN/ha</th><th>TN lote</th><th>Cosecha principal</th></tr></thead><tbody>`;
+    h+=rs.map(x=>`<tr><td>${esc(S.ff?loteName(x.l,x.i):loteFull(x.l,x.i))}</td><td>${x.r.ha?f2(x.r.ha):'–'}</td><td>${x.r.dens?f0(x.r.dens):'–'}</td><td>${x.r.n}</td><td>${f0(x.r.mean)}</td><td>${x.r.tnha!=null?f1(x.r.tnha):'–'}</td><td>${x.r.tnl!=null?f1(x.r.tnl):'–'}</td><td>${x.r.peak!=null?mesLbl(x.r.peak):'–'}</td></tr>`).join('');
+    h+=`</tbody><tfoot><tr><td>Total</td><td>${f2(HA)}</td><td></td><td>${sum(rs.map(x=>x.r.n))}</td><td></td><td>${HA?f1(TT/HA):'–'}</td><td>${f1(TT)}</td><td></td></tr></tfoot></table></div></section>`;
+    if(mk.length)h+=`<section class="sec"><h2>Calendario de cosecha (todos)</h2>${barsHTML(months,mk,'TN',f1)}</section>`;
+  }
+  $('kOut').innerHTML=h;
+}
+async function drawCosecha(){
+  await fontsReady();
+  const W=1200,isL=scope==='lote';
+  let rows,months,mk,head,title,info,kp;
+  if(isL){
+    const l=lote(),r=calc(l);title='Estimado de cosecha — '+loteFull(l,S.cl);info=subLine(l)+(r.ha?`  ·  ${f2(r.ha)} ha`:'')+(r.dens?`  ·  ${f0(r.dens)} pl/ha`:'');
+    kp=[['TN en el lote',r.tnl!=null?f1(r.tnl):'–'],['TN/ha',r.tnha!=null?f1(r.tnha):'–'],['frutos/planta',f0(r.mean)],['cosecha principal',r.peak!=null?mesLbl(r.peak):'–']];
+    head=['Calibre','Frutos/pl','%','TN/ha','TN lote','Semanas','Fecha aprox.'];
+    rows=r.cls.map(c=>[CALS[c.k]+' mm',f0(c.fp),(c.frac*100).toFixed(1)+' %',c.tnha!=null?f2(c.tnha):'–',c.tnl!=null?f1(c.tnl):'–',c.ready?'ya':f1(c.wk),c.fp?(c.ready?'lista':fmtD(c.date)):'–']);
+    rows.push(['Total',f0(r.mean),'100 %',r.tnha!=null?f2(r.tnha):'–',r.tnl!=null?f1(r.tnl):'–','','']);
+    months=r.months;mk=r.mk;info+=`  ·  ${r.n} plantas`;
+    var foot=`Supuestos: ${f1(r.fpk)} frutos/kg · crecimiento ${f1(r.grow)} mm/semana · cosecha a ${f1(r.target)} mm`+(r.valor!=null?` · valor estimado S/ ${f0(r.valor)}`:'');
+  }else{
+    const rs=scoped(),okr=rs.filter(x=>x.r.ok),TT=sum(okr.map(x=>x.r.tnl)),HA=sum(okr.map(x=>x.r.ha));
+    months={};okr.forEach(x=>x.r.mk.forEach(k=>months[k]=(months[k]||0)+x.r.months[k]));mk=Object.keys(months).map(Number).sort((a,b)=>a-b);
+    const peak=mk.length?mk.reduce((a,b)=>months[b]>months[a]?b:a):null;
+    title='Estimado de cosecha — '+scopeName();info=`${rs.length} lotes  ·  ${f2(HA)} ha con datos`;
+    kp=[['TN estimadas',f1(TT)],['TN/ha promedio',HA?f1(TT/HA):'–'],['plantas evaluadas',String(sum(rs.map(x=>x.r.n)))],['cosecha principal',peak!=null?mesLbl(peak):'–']];
+    head=['Lote','Ha','Pl/ha','Plantas','Frutos/pl','TN/ha','TN lote'];
+    rows=rs.map(x=>[S.ff?loteName(x.l,x.i):loteFull(x.l,x.i),x.r.ha?f2(x.r.ha):'–',x.r.dens?f0(x.r.dens):'–',String(x.r.n),f0(x.r.mean),x.r.tnha!=null?f1(x.r.tnha):'–',x.r.tnl!=null?f1(x.r.tnl):'–']);
+    rows.push(['Total',f2(HA),'',String(sum(rs.map(x=>x.r.n))),'',HA?f1(TT/HA):'–',f1(TT)]);
+    const V=sum(okr.map(x=>x.r.valor||0));var foot='Lotes sin hectáreas o densidad no suman toneladas'+(V?` · valor estimado S/ ${f0(V)}`:'');
+  }
+  const rh=40,tY=250,tH=rh*(rows.length+1),cY=tY+tH+70,bars=mk.length,H=cY+50+bars*44+80;
+  const {cv,c,ink,soft,F,line,txt}=paper(W,H),L=40,R=W-40;
+  txt(title,W/2,36,F(30,1));if(info)txt(info,W/2,70,F(17),'center',soft);
+  const kw=(R-L)/4;kp.forEach((k,i)=>{const x=L+i*kw;line(x+6,100,x+kw-6,100);line(x+6,200,x+kw-6,200);line(x+6,100,x+6,200);line(x+kw-6,100,x+kw-6,200);txt(k[1],x+kw/2,140,F(38,1));txt(k[0],x+kw/2,180,F(17),'center',soft)});
+  const cw=(R-L)/head.length;
+  for(let i=0;i<=rows.length+1;i++)line(L,tY+i*rh,R,tY+i*rh,i===1||i===rows.length?2.6:1.6);
+  for(let j=0;j<=head.length;j++)line(L+j*cw,tY,L+j*cw,tY+tH,j===0||j===head.length?2.6:1.6);
+  head.forEach((s,j)=>txt(s,L+j*cw+cw/2,tY+rh/2,F(18,1)));
+  rows.forEach((rw,i)=>rw.forEach((s,j)=>txt(String(s),L+j*cw+cw/2,tY+rh*(i+1)+rh/2,F(18,i===rows.length-1),'center',s==='ya'||s==='lista'?'#1d7a3a':ink)));
+  txt('Calendario de cosecha',L,cY,F(22,1),'left');
+  const mx=Math.max(...mk.map(k=>months[k]),1e-9),tot=sum(mk.map(k=>months[k])),bx=L+120,bw=R-bx-220;
+  mk.forEach((k,i)=>{const y=cY+40+i*44;txt(mesLbl(k),L,y+14,F(19),'left');c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(bx,y,bw,28);c.fillStyle=ink;c.fillRect(bx,y,bw*months[k]/mx,28);
+    const unit=isL?(calc(lote()).ok?'TN':(calc(lote()).dens?'TN/ha':'fr/pl')):'TN';txt(`${f1(months[k])} ${unit} · ${(months[k]/tot*100).toFixed(0)}%`,bx+bw+14,y+14,F(19,1),'left')});
+  txt(foot+'  ·  estimado aproximado',L,H-30,F(15),'left',soft);
+  cosechaBlob=await toBlob(cv);setImg('kImg',cosechaBlob);
+}
+
+// ---------- CSV ----------
 function csv(){
-  const m=S.meta,rows=[['Fundo',m.fundo],['Lote',m.lote],['Variedad',m.variedad],['Fecha',m.fecha],['Evaluador',m.evaluador],[],['Arbol',...CALS,'Total']];
-  S.trees.forEach(t=>rows.push(['Arbol '+t.n,...t.c,sum(t.c)]));
-  const {T,G}=totals();rows.push(['Total',...T,G]);rows.push(['%',...T.map(v=>G?(v/G*100).toFixed(1):''),'100']);
+  const rows=[];
+  S.lotes.forEach((l,i)=>{
+    const has=l.trees.some(t=>sum(t.c));if(!has&&!num(l.dens))return;
+    rows.push(['Fundo',l.fundo],['Lote',loteName(l,i)],['Variedad',l.variedad],['Hectareas',l.ha],['Densidad',l.dens],['Fecha',l.fecha],['Evaluador',l.evaluador],['Crecimiento',l.grow],['CalibreCosecha',l.target],['FrutosKg',l.fpk]);
+    rows.push(['Arbol',...CALS,'Total','ID']);l.trees.filter(t=>sum(t.c)).forEach(t=>rows.push(['Arbol '+t.n,...t.c,sum(t.c),t.id]));rows.push([]);
+  });
+  rows.push(['Precios S/ por kg',...(S.precios||[]).map((p,i)=>EPOCAS[i]+'='+(p??''))],[]);
+  rows.push(['RESUMEN COSECHA'],['Fundo (resumen)','Lote','Variedad','Ha','Plantas/ha','Plantas','Frutos/planta','TN/ha','TN lote','Cosecha principal','Valor S/']);
+  S.lotes.forEach((l,i)=>{const r=calc(l);if(!r.n)return;rows.push([l.fundo,loteName(l,i),l.variedad,r.ha??'',r.dens??'',r.n,r.mean.toFixed(1),r.tnha!=null?r.tnha.toFixed(2):'',r.tnl!=null?r.tnl.toFixed(2):'',r.peak!=null?mesLbl(r.peak):'',r.valor!=null?r.valor.toFixed(0):''])});
   return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 }
-const fname=ext=>'Conteo_calibre_'+[S.meta.fundo,S.meta.lote&&'Lote'+S.meta.lote,S.meta.fecha].filter(Boolean).join('_').replace(/[^\w\-]+/g,'_')+'.'+ext;
-
-async function dl(data,ext){
-  const type=ext==='png'?'image/png':'text/csv';
-  const blob=data instanceof Blob?data:new Blob([data],{type});
-  const file=new File([blob],fname(ext),{type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conteo por calibre'});return}}
-  catch(e){if(e&&e.name==='AbortError')return}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado');
+const fname=(p,ext)=>p+'_'+[lote().fundo,loteName(lote(),S.cl),today()].filter(Boolean).join('_').replace(/[^\w\-.]+/g,'_')+'.'+ext;
+// Importar: SUMA a lo que ya hay. Nunca borra otros fundos ni lotes.
+// Cada árbol lleva un ID: si el mismo árbol vuelve a llegar, se actualiza en vez de duplicarse.
+function importCSV(txt){
+  const lines=txt.replace(/^﻿/,'').split(/\r?\n/).map(l=>l.split(/;|\t/).map(c=>c.trim().replace(/^"|"$/g,'')));
+  const MAP={variedad:'variedad',hectareas:'ha',ha:'ha',densidad:'dens',fecha:'fecha',evaluador:'evaluador',crecimiento:'grow',calibrecosecha:'target',frutoskg:'fpk'};
+  let cur=null,pendF='',added=0,updated=0,same=0;const created=new Set(),touched=new Set();
+  const getL=(name,fundo)=>{const k=lkey(fundo,name);let l=S.lotes.find(x=>lkey(x.fundo,x.nombre)===k);
+    if(!l){const c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);l=newLote(null,c||null);if(!c){l.nombre=name||'';l.fundo=canonF(fundo)}l.trees=[];S.lotes.push(l);created.add(l)}
+    return l};
+  for(const r of lines){
+    const k=norm(r[0]);
+    if(k==='resumencosecha')break;
+    if(k==='fundo'){pendF=r[1]||'';if(cur&&created.has(cur)&&!cur.fundo){cur.fundo=canonF(pendF)}continue}
+    if(k==='lote'){cur=getL(r[1]||'',pendF);continue}
+    if(MAP[k]!==undefined){if(!cur)cur=getL('',pendF);const f=MAP[k],v=r[1];
+      if(v!==undefined&&v!==''&&(created.has(cur)||cur[f]===''||cur[f]==null||(['ha','dens'].includes(f)&&!num(cur[f]))))cur[f]=v;continue}
+    if(k.startsWith('preciosspor'))continue; // los precios de quien importa no se cambian
+    const m=k.match(/^(arbol|planta)(\d+)$/);
+    if(m){const c=r.slice(1,7).map(v=>parseInt(v,10));if(c.length!==6||!c.every(v=>Number.isFinite(v)&&v>=0))continue;
+      if(!cur)cur=getL('',pendF);
+      const id=(r[8]||'').trim();
+      const ex=id?cur.trees.find(t=>t.id===id):cur.trees.find(t=>t.n===+m[2]&&t.c.join()===c.join());
+      if(ex){if(ex.c.join()===c.join())same++;else{ex.c=c;updated++}touched.add(cur);continue}
+      cur.trees=cur.trees.filter(t=>sum(t.c)>0||t.id===tree()?.id);
+      let n=+m[2];while(cur.trees.some(x=>x.n===n))n++;cur.trees.push({n,c,id:id||uid()});cur.trees.sort((a,b)=>a.n-b.n);added++;touched.add(cur)}
+  }
+  S.lotes.forEach(l=>{if(!l.trees.length)l.trees=[newTree(1)];l.cur=Math.min(l.cur||0,l.trees.length-1)});
+  if(!added&&!updated&&!same){toast('No encontré árboles en ese archivo');return}
+  const first=[...touched][0];if(first){S.cl=S.lotes.indexOf(first);S.ff=FUNDOS.includes(canonF(first.fundo))?canonF(first.fundo):'';S.vf=''}
+  S.undo=[];renderAll();save();route();
+  const pl=(n,a,b)=>n+' '+(n===1?a:b);const msg=[added&&pl(added,'árbol nuevo','árboles nuevos'),updated&&pl(updated,'actualizado','actualizados'),same&&!added&&!updated&&'ya estaban cargados'].filter(Boolean).join(' · ');
+  toast(msg+' · '+touched.size+(touched.size>1?' lotes':' lote'));
 }
 
 // ---------- vista ----------
 function route(){
-  const r=location.hash==='#resumen'?'resumen':'contar';
-  $('contar').hidden=r!=='contar';$('resumen').hidden=r!=='resumen';$('pad').hidden=r!=='contar';$('tabs').hidden=r!=='contar';
-  $('vC').className=r==='contar'?'on':'';$('vR').className=r==='resumen'?'on':'';
-  if(r==='resumen'){for(const k in S.meta){const el=$('m_'+k);if(el)el.value=S.meta[k]||''}renderTable();drawImage()}
+  const h=location.hash.slice(1),r=['resumen','cosecha'].includes(h)?h:'contar';
+  ['contar','resumen','cosecha'].forEach(v=>$(v).hidden=v!==r);
+  $('pad').hidden=r!=='contar';$('tabs').hidden=r!=='contar';
+  $('vC').className=r==='contar'?'on':'';$('vR').className=r==='resumen'?'on':'';$('vK').className=r==='cosecha'?'on':'';
+  if(r==='resumen'){fillForm();renderTable();drawBoceto()}
+  if(r==='cosecha'){renderCosecha();drawCosecha()}
 }
-function renderAll(){renderTabs();renderSheet()}
+let redrawT;
+function onField(e){
+  const el=e.target;
+  if(el.id.startsWith('p_')){S.precios=S.precios||[];S.precios[+el.id.slice(2)]=el.value}else{const k=el.id.slice(2),l=lote();l[k]=k==='fundo'?el.value:el.value}
+  save();
+  if(['f_nombre','f_fundo','f_variedad','f_ha'].includes(el.id)){renderLoteSel();renderTotals()}
+  clearTimeout(redrawT);redrawT=setTimeout(()=>{const h=location.hash;if(h==='#resumen')drawBoceto();if(h==='#cosecha'){renderCosecha();drawCosecha()}},450);
+}
 
-// ---------- guardado ----------
-let saveT;
-function save(){S.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}},150)}
-window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
-
-// ---------- voz ----------
+// ---------- voz: interpretar ----------
 const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
 const TENS={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
 const clsOf=v=>v<40?0:v<46?1:v<51?2:v<56?3:v<61?4:5;
 function tokens(txt){
   let t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   t=t.replace(/(\d),(\d)/g,'$1.$2').replace(/(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)i(\w)/g,'$1 y $2');
-  // números pegados o sin punto: "40.547.3" -> 40.5 47.3 ; "405" -> 40.5
   t=t.replace(/\d[\d.]*/g,m=>{m=m.replace(/\.$/,'');
     if(/^\d+$/.test(m)){const v=+m;return String(v>=200&&v<=1100?v/10:v)}
     if(/^\d+\.\d$/.test(m))return m;
     const parts=m.match(/\d{2,3}(?:\.\d)?/g);return parts?parts.join(' '):m});
   t=t.replace(/milimetros?|mm\b/g,' ');
-  const raw=t.match(/\d+(?:\.\d+)?|[a-zñ]+|[-x×]/g)||[];const out=[];
+  const raw=t.match(/\d+(?:\.\d+)?|[a-zñ]+|[-x×]/g)||[],out=[];
   for(let i=0;i<raw.length;i++){const w=raw[i];
     if(/^\d/.test(w)){out.push({n:parseFloat(w)});continue}
     if(w in TENS){let v=TENS[w];if(raw[i+1]==='y'&&W1[raw[i+2]]!==undefined&&W1[raw[i+2]]<10){v+=W1[raw[i+2]];i+=2}else if(W1[raw[i+1]]!==undefined&&W1[raw[i+1]]<10){v+=W1[raw[i+1]];i++}out.push({n:v});continue}
@@ -343,16 +634,16 @@ function parseVoice(txt){
       if(isW(i+1,'coma','punto','con')&&T[i+2]&&T[i+2].n!==undefined&&T[i+2].n<10){v+=T[i+2].n/10;i+=2}
       else if(Number.isInteger(v)&&T[i+1]&&T[i+1].n!==undefined&&Number.isInteger(T[i+1].n)&&T[i+1].n<10){v+=T[i+1].n/10;i++}
       v=Math.round(v*10)/10;
-      if(v<20||v>110){continue}
-      // rango "46 a 50" o "46 50": un solo fruto
+      if(v<20||v>110)continue;
       let j=i+1;if(isW(j,'a','al','hasta')||(T[j]&&T[j].w==='-'))j++;
-      if(j>i+1&&T[j]&&T[j].n!==undefined&&T[j].n-v>=3&&T[j].n-v<=6){i=j}
+      if(j>i+1&&T[j]&&T[j].n!==undefined&&T[j].n-v>=3&&T[j].n-v<=6)i=j;
       if(isW(i+1,'a')&&isW(i+2,'mas')){if(v>=60)v=61;i+=2}
       last={c:clsOf(v),k:1,v:String(v)};acts.push(last);continue}
   }
   return acts;
 }
 function vlog(msg,bad){const d=document.createElement('div');d.textContent=msg;if(bad)d.className='bad';const L=$('vlog');L.prepend(d);while(L.children.length>4)L.lastChild.remove()}
+function addTree(n){const l=lote();n=n||Math.max(0,...l.trees.map(t=>t.n))+1;let i=l.trees.findIndex(t=>t.n===n);if(i<0){l.trees.push(newTree(n));i=l.trees.length-1}l.cur=i;renderAll();save()}
 function applyVoice(txt){
   txt=txt.trim();if(!txt)return;
   const acts=parseVoice(txt);
@@ -360,17 +651,27 @@ function applyVoice(txt){
   const parts=[];
   for(const a of acts){
     if(a.undo){undo();parts.push('deshacer');continue}
-    if(a.tree){if(a.tree==='new'){const n=Math.max(0,...S.trees.map(t=>t.n))+1;S.trees.push({n,c:[0,0,0,0,0,0]});S.cur=S.trees.length-1}
-      else{let i=S.trees.findIndex(t=>t.n===a.tree);if(i<0){S.trees.push({n:a.tree,c:[0,0,0,0,0,0]});i=S.trees.length-1}S.cur=i}
-      renderAll();save();parts.push('Árbol '+tree().n);continue}
+    if(a.tree){addTree(a.tree==='new'?0:a.tree);parts.push('Árbol '+tree().n);continue}
     for(let q=0;q<a.k;q++)add(a.c,1);
     parts.push(a.v+' → '+CALS[a.c]+(a.k>1?' ×'+a.k:''));
   }
   vlog('«'+txt+'»  '+parts.join(' · '));
 }
+function micState(st){const on=st!=='idle';$('mic').classList.toggle('on',on);$('micTxt').textContent=on?'Parar':'Voz';$('voice').hidden=!on&&!$('vlog').children.length;if(!on)$('live').textContent='Toca Voz para seguir dictando'}
+const LISTEN_MSG='Escuchando… di solo los números: «40.5, 47.3, 52»';
+
+// ---------- guardado (celular) ----------
+let saveT;
+function save(){S.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}},150)}
+window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+async function share(data,ext,prefix){
+  const type=ext==='png'?'image/png':'text/csv',blob=data instanceof Blob?data:new Blob([data],{type}),name=fname(prefix,ext),file=new File([blob],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conteo por calibre'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado');
+}
+// ---------- voz (Chrome) ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let REC=null,listening=false,lock=null;
-function micState(st){const on=st!=='idle';$('mic').classList.toggle('on',on);$('micTxt').textContent=on?'Parar':'Voz';$('voice').hidden=!on&&!$('vlog').children.length;if(!on)$('live').textContent='Toca Voz para seguir dictando'}
 async function keepAwake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 function listen(){
   REC=new SR();REC.lang='es-PE';REC.continuous=false;REC.interimResults=true;REC.maxAlternatives=1;
@@ -382,7 +683,7 @@ function listen(){
 $('mic').addEventListener('click',()=>{
   if(!SR){toast('Este navegador no tiene voz: abre la app en Chrome');return}
   if(listening){listening=false;try{REC&&REC.stop()}catch(e){}micState('idle');keepAwake(false);return}
-  listening=true;$('voice').hidden=false;$('live').textContent='Escuchando… di solo los números: «40.5, 47.3, 52»';micState('listening');keepAwake(true);
+  listening=true;$('voice').hidden=false;$('live').textContent=LISTEN_MSG;micState('listening');keepAwake(true);
   try{listen()}catch(e){listening=false;micState('idle');toast('No se pudo iniciar la voz')}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){listening=false;try{REC.stop()}catch(e){}micState('idle')}});
@@ -390,40 +691,31 @@ if(!SR)$('mic').style.opacity=.5;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 
-// ---------- importar ----------
-function importCSV(txt){
-  const lines=txt.replace(/^﻿/,'').split(/\r?\n/).map(l=>l.split(/[;\t]|,(?=\s*\d|\s*$)/).map(c=>c.trim().replace(/^"|"$/g,'')));
-  const metaMap={fundo:'fundo',lote:'lote',variedad:'variedad',fecha:'fecha',evaluador:'evaluador'};
-  const added=[];
-  for(const r of lines){
-    const k=(r[0]||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-    if(metaMap[k]&&r[1]&&!S.meta[metaMap[k]])S.meta[metaMap[k]]=r[1];
-    const m=k.match(/^(arbol|planta)\s*(\d+)/);
-    if(m){const c=r.slice(1,7).map(v=>parseInt(v,10));if(c.length===6&&c.every(v=>Number.isFinite(v)&&v>=0))added.push({n:+m[2],c})}
-  }
-  if(!added.length){toast('No encontré árboles en ese archivo');return}
-  if(S.trees.length===1&&!sum(S.trees[0].c))S.trees=[];
-  for(const t of added){let n=t.n;while(S.trees.some(x=>x.n===n))n++;S.trees.push({n,c:t.c})}
-  S.cur=S.trees.length-added.length;S.undo=[];
-  renderAll();save();route();toast(added.length+(added.length>1?' árboles importados':' árbol importado'));
-}
-$('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>importCSV(String(rd.result||''));rd.onerror=()=>toast('No se pudo leer el archivo');rd.readAsText(f);e.target.value=''});
-
 // ---------- eventos ----------
 $('keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(+b.dataset.k,1)});
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)add(+b.dataset.m,-1)});
 $('undo').addEventListener('click',undo);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add){const n=Math.max(0,...S.trees.map(t=>t.n))+1;S.trees.push({n,c:[0,0,0,0,0,0]});S.cur=S.trees.length-1;renderAll();save();
-    setTimeout(()=>$('tabs').scrollTo({left:9999,behavior:'smooth'}),30);window.scrollTo(0,0);return}
-  S.cur=+b.dataset.i;renderAll();save();window.scrollTo(0,0)});
+  if(b.dataset.add){addTree(0);setTimeout(()=>$('tabs').scrollTo({left:9999,behavior:'smooth'}),30);window.scrollTo(0,0);return}
+  lote().cur=+b.dataset.i;renderAll();save();window.scrollTo(0,0)});
+$('loteSel').addEventListener('change',e=>{if(openKey(e.target.value)){S.undo=S.undo||[];renderAll();save();route()}});
+$('fundoSel').addEventListener('change',e=>{S.ff=e.target.value;S.vf='';const L=lotesList();const ck=lkey(lote().fundo,lote().nombre);if(L.length&&!L.some(x=>x.k===ck))openKey(L[0].k);renderAll();save();route()});
+$('varSel').addEventListener('change',e=>{S.vf=e.target.value;const L=lotesList();const ck=lkey(lote().fundo,lote().nombre);if(L.length&&!L.some(x=>x.k===ck))openKey(L[0].k);renderAll();save();route()});
+$('addLote').addEventListener('click',()=>{const l=newLote(lote());l.fundo=S.ff||lote().fundo;l.variedad=S.vf||'';l.ha='';S.lotes.push(l);S.cl=S.lotes.length-1;renderAll();save();location.hash='#resumen';route();setTimeout(()=>$('f_nombre').focus(),100);toast('Lote nuevo: ponle nombre, hectáreas y densidad')});
 $('delTree').addEventListener('click',e=>confirmBtn(e.currentTarget,'Quitar este árbol',()=>{
-  if(S.trees.length===1){S.trees[0].c=[0,0,0,0,0,0]}else{S.trees.splice(S.cur,1);S.cur=Math.max(0,S.cur-1)}
+  const l=lote();if(l.trees.length===1){l.trees[0]=newTree(l.trees[0].n)}else{l.trees.splice(l.cur,1);l.cur=Math.max(0,l.cur-1)}
   S.undo=[];renderAll();save();toast('Árbol quitado')}));
-$('reset').addEventListener('click',e=>confirmBtn(e.currentTarget,'Nuevo conteo',()=>{const m=S.meta;S=fresh();S.meta={...m,fecha:today()};renderAll();save();location.hash='#contar';toast('Conteo nuevo')}));
-document.querySelectorAll('.meta input').forEach(el=>el.addEventListener('input',()=>{S.meta[el.id.slice(2)]=el.value;save();clearTimeout(el._t);el._t=setTimeout(drawImage,500)}));
-$('savePng').addEventListener('click',()=>canvasBlob?dl(canvasBlob,'png'):toast('Espera un momento'));
-$('saveCsv').addEventListener('click',()=>dl(csv(),'csv'));
+$('delLote').addEventListener('click',e=>confirmBtn(e.currentTarget,'Borrar este lote',()=>{
+  S.lotes.splice(S.cl,1);S.cl=-1;S.undo=[];ensureLote();renderAll();save();route();toast('Lote borrado (los otros lotes siguen igual)')}));
+$('reset').addEventListener('click',e=>confirmBtn(e.currentTarget,'Borrar todo',()=>{const p=S.precios,ff=S.ff;S=fresh();S.precios=p;S.ff=ff;ensureLote();renderAll();save();location.hash='#contar';toast('Todo borrado')}));
+document.querySelectorAll('.form input').forEach(el=>el.addEventListener('input',onField));
+$('f_fundo').addEventListener('change',()=>{lote().fundo=canonF(lote().fundo);save();renderLoteSel()});
+document.querySelectorAll('#scope button').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.s;S.scope=scope;save();renderCosecha();drawCosecha()}));
+$('savePng').addEventListener('click',()=>bocetoBlob?share(bocetoBlob,'png','Conteo'):toast('Espera un momento'));
+$('saveCsv').addEventListener('click',()=>share(csv(),'csv','Conteo'));
+$('saveKPng').addEventListener('click',()=>cosechaBlob?share(cosechaBlob,'png','Cosecha'):toast('Espera un momento'));
+$('saveKCsv').addEventListener('click',()=>share(csv(),'csv','Cosecha'));
+$('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>importCSV(String(rd.result||''));rd.onerror=()=>toast('No se pudo leer el archivo');rd.readAsText(f);e.target.value=''});
 window.addEventListener('hashchange',route);
 
 renderAll();route();
