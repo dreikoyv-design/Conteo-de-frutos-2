@@ -28,7 +28,28 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px so
 .top{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .top select{flex:1;font:700 16px "Comic Relief",cursive;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;min-height:44px}
 .top button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;padding:0 12px;white-space:nowrap}
-.top.two select{font:600 15px system-ui;min-height:40px;padding:6px 8px}
+.top .fsel{flex:0 1 40%;font:600 15px system-ui}
+.top select.need{border-color:var(--warn);color:var(--warn)}
+.lotecard{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:10px;margin-bottom:12px}
+.lotecard .li{font:700 18px "Comic Relief",cursive;margin-bottom:8px}
+.lc{padding:0}.lc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;min-height:48px}
+.lc>summary::-webkit-details-marker{display:none}
+.lc .ls{flex:1;font:700 16px "Comic Relief",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .ls small{font:400 12.5px system-ui;color:var(--warn);margin-left:6px}
+.lc .lp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:700 14px "Comic Relief",cursive;white-space:nowrap}
+.lc .pb{display:block;width:84px;height:7px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.lc .pb span{display:block;height:100%;background:var(--ink)}
+.lc .pb span.done{background:var(--ok)}
+.lc .chev{font-size:14px;transition:transform .2s}.lc[open] .chev{transform:rotate(180deg)}
+.lc[open]>summary{border-bottom:1.5px dashed var(--ink2)}
+.lc>.li,.lc>.form,.lc>.note{margin:10px 12px}.lc>.note{margin-top:0;padding-bottom:10px}
+.lotecard .li small{display:block;font:400 13.5px system-ui;color:var(--ink2);margin-top:2px}
+.lotecard .form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lotecard .form label{font-size:12.5px}
+@media(max-width:420px){.lotecard .form{grid-template-columns:repeat(2,minmax(0,1fr))}.lotecard .form .ev{grid-column:1/-1}}
+.pick{border:2px dashed var(--ink);border-radius:10px;padding:18px 14px;text-align:center;background:var(--card);margin-top:6px}
+.pick b{display:block;font:700 22px "Comic Relief",cursive;margin-bottom:6px}
+.pad .k:disabled{opacity:.35}
 #sync{font-size:11px;color:var(--ink2);white-space:nowrap}
 nav.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
 nav.views a{text-align:center;padding:8px 4px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
@@ -58,15 +79,6 @@ main.nopad{padding-bottom:40px}
 .pad .row{display:flex;gap:7px;max-width:780px;margin:7px auto 0}
 .pad .row button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:600;font-size:15px}
 .pad .row .tot{flex:1.2;display:flex;align-items:center;justify-content:center;font:700 17px "Comic Relief",cursive}
-.mic{flex:0 0 auto!important;min-width:92px;display:flex;align-items:center;justify-content:center;gap:6px}
-.mic svg{width:18px;height:18px}
-.mic.on{background:var(--warn)!important;color:#fff!important;border-color:var(--warn)!important;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.7}}
-.voice{max-width:780px;margin:0 auto 7px;border:2px dashed var(--ink);border-radius:10px;padding:6px 10px;font-size:14px;background:var(--card)}
-.voice .live{font-style:italic;color:var(--ink2);min-height:1.3em}
-.voice .log{display:flex;flex-direction:column;gap:2px;max-height:66px;overflow:hidden}
-.voice .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.voice .log .bad{color:var(--warn)}
 .minus{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;min-width:36px;min-height:32px;font-weight:700;margin-left:8px}
 .danger{color:var(--warn)!important;border-color:var(--warn)!important}
 .sec{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;margin-bottom:14px}
@@ -112,35 +124,34 @@ tfoot td{font-weight:700}
 </head>
 <body>
 <header>
-  <div class="top two"><select id="fundoSel" aria-label="Fundo"></select><select id="varSel" aria-label="Variedad"></select></div>
-  <div class="top">
-    <select id="loteSel" aria-label="Lote"></select>
-    <button id="addLote">+ Lote</button>
-  </div>
+  <div class="top"><select id="fundoSel" aria-label="Fundo" class="fsel"></select><select id="loteSel" aria-label="Lote"></select></div>
   <nav class="views"><a href="#contar" id="vC">Contar</a><a href="#resumen" id="vR">Resumen</a><a href="#cosecha" id="vK">Cosecha</a></nav>
   <div class="tabs" id="tabs"></div>
 </header>
 
 <main id="contar">
-  <div class="tree-head"><b id="tName">Árbol 1</b><span id="tInfo"></span></div>
-  <div id="sheet"></div>
-  <div class="btns"><button class="ghost danger" id="delTree">Quitar este árbol</button></div>
+  <div class="pick" id="pickMsg" hidden><b>Primero elige el lote</b>Arriba: fundo y lote. Después empieza con el Árbol 1.</div>
+  <div id="contarBody">
+    <details class="lotecard lc" id="lcard">
+      <summary><span class="ls" id="lSum"></span><span class="lp"><span id="lProgTxt"></span><span class="pb"><span id="lProg"></span></span></span><span class="chev" aria-hidden="true">▾</span></summary>
+      <div class="li" id="lInfo"></div>
+      <div class="form">
+        <label>Densidad (pl/ha)<input id="f_dens" type="number" inputmode="numeric" step="1" min="0" placeholder="Ej. 416"></label>
+        <label>Fecha del conteo<input id="f_fecha" type="date"></label>
+        <label>Muestreo (plantas/ha)<input id="g_mpha" type="number" inputmode="decimal" step="0.5" min="0.5"></label>
+        <label class="ev" style="grid-column:1/-1">Evaluador<input id="f_evaluador" autocomplete="off"></label>
+      </div>
+      <p class="note" id="lMeta"></p>
+    </details>
+    <div class="tree-head"><b id="tName">Árbol 1</b><span id="tInfo"></span></div>
+    <div id="sheet"></div>
+    <div class="btns"><button class="ghost danger" id="delTree">Quitar este árbol</button></div>
+  </div>
 </main>
 
 <main id="resumen" class="nopad" hidden>
-  <section class="sec">
-    <h2>Datos del lote</h2>
-    <div class="form">
-      <label class="full">Nombre del lote<input id="f_nombre" autocomplete="off" placeholder="Ej. LT.1"></label>
-      <label>Fundo<input id="f_fundo" autocomplete="off"></label>
-      <label>Variedad<input id="f_variedad" autocomplete="off"></label>
-      <label>Hectáreas del lote<input id="f_ha" type="number" inputmode="decimal" step="0.001" min="0" placeholder="Ej. 13.682"></label>
-      <label>Densidad (plantas/ha)<input id="f_dens" type="number" inputmode="numeric" step="1" min="0" placeholder="Ej. 416"></label>
-      <label>Fecha del conteo<input id="f_fecha" type="date"></label>
-      <label>Evaluador<input id="f_evaluador" autocomplete="off"></label>
-    </div>
-    <p class="note">Hectáreas y densidad se llenan una sola vez por lote; con eso se calcula la Cosecha.</p>
-  </section>
+  <div class="warn" id="rNo" hidden>Elige el fundo y el lote arriba para ver su resumen.</div>
+  <div class="lotecard" id="rCard"><div class="li" id="rInfo"></div></div>
   <section class="sec">
     <h2>Resumen por árbol</h2>
     <div class="scroll"><table id="tbl"></table></div>
@@ -150,7 +161,6 @@ tfoot td{font-weight:700}
     <img id="img" class="img" alt="Boceto del conteo por calibre">
     <div class="btns"><button id="savePng">Compartir imagen</button><button id="saveCsv" class="ghost">Compartir CSV</button></div>
     <p class="note">También puedes mantener presionada la imagen para guardarla.</p>
-    <p class="note"><b>Por voz:</b> toca «Voz» y di solo el diámetro de cada fruto, sin decir milímetros: «40.5, 47.3, 52…». También: «46 por 3», «menos de 40», «más de 60», «deshacer», «siguiente árbol», «árbol 2».</p>
   </section>
   <section class="sec">
     <h2>Importar conteos (CSV)</h2>
@@ -160,12 +170,13 @@ tfoot td{font-weight:700}
   <section class="sec">
     <h2>Borrar</h2>
     <p class="note" style="margin:0 0 4px">Guarda la imagen o el CSV antes de borrar.</p>
-    <div class="btns"><button class="ghost danger" id="delLote">Borrar este lote</button><button class="ghost danger" id="reset">Borrar todo</button></div>
+    <div class="btns"><button class="ghost danger" id="delLote">Borrar el conteo de este lote</button><button class="ghost danger" id="reset">Borrar todo</button></div>
   </section>
 </main>
 
 <main id="cosecha" class="nopad" hidden>
   <div class="seg" id="scope"><button data-s="lote" class="on">Este lote</button><button data-s="todos">Todos los lotes</button></div>
+  <div class="top" id="kFilt" hidden><select id="kFundo" aria-label="Fundo"></select><select id="kVar" aria-label="Variedad"></select></div>
   <div id="kOut"></div>
   <section class="sec" id="supSec">
     <h2>Supuestos de este lote</h2>
@@ -193,9 +204,8 @@ tfoot td{font-weight:700}
 </main>
 
 <div class="pad" id="pad">
-  <div class="voice" id="voice" hidden><div class="live" id="live">Escuchando…</div><div class="log" id="vlog"></div></div>
   <div class="keys" id="keys"></div>
-  <div class="row"><button class="mic" id="mic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Voz</span></button><button id="undo">↶ Deshacer</button><div class="tot hand" id="padTot">0 frutos</div></div>
+  <div class="row"><button id="undo">↶ Deshacer</button><div class="tot hand" id="padTot">0 frutos</div></div>
 </div>
 <div id="toast"></div>
 <span id="sync" hidden></span>
@@ -232,12 +242,28 @@ const CAT=[
 ].map(([fundo,nombre,variedad,ha])=>({fundo,nombre,variedad,ha}));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 const FALIAS={pn:'Punta Nueva',puntanueva:'Punta Nueva',da:'Don Agostino',donagostino:'Don Agostino',herbay:'Don Agostino',herbaybajo:'Don Agostino',donagostinoherbaybajo:'Don Agostino',pa:'Pozo Alto',pozoalto:'Pozo Alto',sp:'San Pedro',sanpedro:'San Pedro'};
-const canonF=f=>FALIAS[norm(f)]||String(f||'').trim();
+const canonF=f=>{const n=norm(f).replace(/^fundo/,'');return FALIAS[n]||FUNDOS.find(x=>norm(x)===n)||String(f||'').trim()};
 const lkey=(f,n)=>norm(canonF(f))+'|'+norm(n);
+const core=n=>norm(n).replace(/^(lote|lt)/,'');
+// Busca el lote del campo que corresponde (acepta "LOTE 1", "lt1", "LT.1"...)
+function matchCat(fundo,nombre){
+  const f=canonF(fundo);if(!FUNDOS.includes(f)||!norm(nombre))return null;
+  const k=lkey(f,nombre);let c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);if(c)return c;
+  const cn=core(nombre),cs=CAT.filter(x=>x.fundo===f&&core(x.nombre)===cn);return cs.length===1?cs[0]:null;
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const newTree=n=>({n,c:[0,0,0,0,0,0],id:uid()});
 const newLote=(base,cat)=>({nombre:cat?cat.nombre:'',fundo:cat?cat.fundo:(base?base.fundo:''),variedad:cat?cat.variedad:(base?base.variedad:''),ha:cat?String(cat.ha):'',dens:'',fecha:today(),evaluador:base?base.evaluador:'',grow:base?base.grow:1.5,target:base?base.target:55,fpk:base?base.fpk:8,trees:[newTree(1)],cur:0});
-const fresh=()=>({v:3,lotes:[],cl:-1,undo:[],scope:'lote',ff:'Punta Nueva',vf:'',precios:[2.6,2.0,1.5],updated:Date.now()});
+const fresh=()=>({v:3,lotes:[],cl:-1,undo:[],scope:'lote',ff:'',kf:'',kv:'',precios:[2.6,2.0,1.5],mpha:3,updated:Date.now()});
+const mpha=()=>num(S.mpha)||3;
+const metaPl=l=>Math.max(1,Math.round((num(l.ha)||0)*mpha()));
+const hechos=l=>l.trees.filter(t=>sum(t.c)>0).length;
+// Suma árboles a un lote sin duplicar: mismo código, o mismo número con los mismos conteos = ya está
+function mergeTrees(l,list){let a=0,u=0,same=0;
+  for(const t of list){const ex=l.trees.find(x=>x.id===t.id)||l.trees.find(x=>x.n===t.n&&x.c.join()===t.c.join());
+    if(ex){if(ex.c.join()===t.c.join())same++;else{ex.c=t.c.slice();u++}continue}
+    l.trees=l.trees.filter(x=>sum(x.c)>0);let n=t.n;while(l.trees.some(x=>x.n===n))n++;l.trees.push({n,c:t.c.slice(),id:t.id||uid()});a++}
+  l.trees.sort((x,y)=>x.n-y.n);return{a,u,same}}
 
 function migrate(o){
   if(!o||typeof o!=='object')return null;
@@ -245,36 +271,31 @@ function migrate(o){
   if(Array.isArray(o.lotes))S2=o;
   else if(Array.isArray(o.trees)){const m=o.meta||{},l=newLote();Object.assign(l,{nombre:m.lote||'',fundo:m.fundo||'',variedad:m.variedad||'',fecha:m.fecha||today(),evaluador:m.evaluador||'',trees:o.trees.length?o.trees:l.trees,cur:o.cur||0});S2={lotes:[l],cl:0,undo:[],updated:o.updated||Date.now()}}
   if(!S2)return null;
-  S2.lotes.forEach(l=>{l.fundo=canonF(l.fundo);(l.trees||[]).forEach(t=>{if(!t.id)t.id=uid()});if(!l.trees||!l.trees.length)l.trees=[newTree(1)];
-    const c=CAT.find(x=>lkey(x.fundo,x.nombre)===lkey(l.fundo,l.nombre));if(c){l.nombre=c.nombre;if(!l.variedad)l.variedad=c.variedad;if(!num(l.ha))l.ha=String(c.ha)}});
-  S2.lotes=S2.lotes.filter(l=>l.nombre||l.trees.some(t=>sum(t.c)));
+  // Solo quedan lotes del campo: los escritos a mano se pasan a su lote real (sin duplicar) o se quitan.
+  const keep=[];
+  S2.lotes.forEach(l=>{(l.trees||[]).forEach(t=>{if(!t.id)t.id=uid()});
+    const c=matchCat(l.fundo,l.nombre);if(!c)return;
+    let d=keep.find(x=>x.nombre===c.nombre&&x.fundo===c.fundo);
+    if(!d){d=Object.assign({},l,{fundo:c.fundo,nombre:c.nombre,variedad:c.variedad,ha:String(c.ha),trees:[]});keep.push(d)}
+    else{if(!num(d.dens)&&num(l.dens))d.dens=l.dens}
+    mergeTrees(d,(l.trees||[]).filter(t=>sum(t.c)));});
+  keep.forEach(l=>{if(!l.trees.length)l.trees=[newTree(1)];l.cur=Math.min(l.cur||0,l.trees.length-1)});
+  S2.lotes=keep;
   S2.v=3;S2.undo=S2.undo||[];S2.precios=S2.precios||[2.6,2.0,1.5];
-  if(S2.ff===undefined){const l=S2.lotes[S2.cl||0];S2.ff=l&&FUNDOS.includes(l.fundo)?l.fundo:(S2.lotes.length?'':'Punta Nueva')}
-  if(S2.vf===undefined)S2.vf='';
-  S2.cl=S2.lotes.length?Math.min(S2.cl||0,S2.lotes.length-1):-1;
+  if(!FUNDOS.includes(S2.ff)){const l=S2.lotes[0];S2.ff=l?l.fundo:''}
+  S2.cl=S2.lotes.length&&S2.cl>=0?Math.min(S2.cl,S2.lotes.length-1):-1;
+  if(S2.cl>=0&&S2.lotes[S2.cl].fundo!==S2.ff)S2.cl=-1;
   return S2;
 }
 let S=fresh();
 try{const t=migrate(JSON.parse(localStorage.getItem(KEY)||'null'));if(t)S=t}catch(e){}
 S.undo=S.undo||[];
-// lote abierto: si no hay ninguno, abrir el primero del filtro
-function lotesList(){ // catálogo + lotes propios, filtrados por fundo y variedad
-  const ff=S.ff,vf=norm(S.vf),out=[],seen=new Set();
-  CAT.forEach(c=>{if(ff&&c.fundo!==ff)return;if(vf&&norm(c.variedad)!==vf)return;const k=lkey(c.fundo,c.nombre);seen.add(k);out.push({k,cat:c})});
-  S.lotes.forEach((l,i)=>{const k=lkey(l.fundo,l.nombre);if(seen.has(k))return;if(ff&&canonF(l.fundo)!==ff)return;if(vf&&norm(l.variedad)!==vf)return;seen.add(k);out.push({k,own:i})});
-  return out;
-}
+const hasL=()=>S.cl>=0&&!!S.lotes[S.cl];
 function openKey(k){
   let i=S.lotes.findIndex(l=>lkey(l.fundo,l.nombre)===k);
-  if(i<0){const c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);if(!c)return false;const l=newLote(S.lotes[S.cl],c);S.lotes.push(l);i=S.lotes.length-1}
-  S.cl=i;return true;
+  if(i<0){const c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);if(!c)return false;S.lotes.push(newLote(S.lotes[S.cl]||S.lotes[S.lotes.length-1],c));i=S.lotes.length-1}
+  S.cl=i;S.ff=S.lotes[i].fundo;return true;
 }
-function ensureLote(){
-  if(S.cl>=0&&S.lotes[S.cl])return;
-  const L=lotesList();if(L.length)openKey(L[0].k);
-  if(S.cl<0||!S.lotes[S.cl]){S.lotes.push(newLote());S.cl=S.lotes.length-1}
-}
-ensureLote();
 
 const lote=()=>S.lotes[S.cl];
 const tree=()=>lote().trees[lote().cur];
@@ -293,17 +314,14 @@ function dotsSVG(n,seed){
 }
 
 // ---------- render: cabecera ----------
-function varieties(){const v=new Set();CAT.forEach(c=>{if(!S.ff||c.fundo===S.ff)v.add(c.variedad)});S.lotes.forEach(l=>{if(l.variedad&&(!S.ff||canonF(l.fundo)===S.ff))v.add(l.variedad)});return[...v].sort()}
+function loteLabel(c,showF){const l=S.lotes.find(y=>lkey(y.fundo,y.nombre)===lkey(c.fundo,c.nombre));const nt=l?l.trees.filter(t=>sum(t.c)).length:0,fr=l?sum(l.trees.map(t=>sum(t.c))):0;
+  const meta=Math.max(1,Math.round(c.ha*mpha()));return (showF?c.fundo+' · ':'')+c.nombre+' · '+c.variedad+' · '+f2(c.ha)+' ha · '+nt+'/'+meta+' árb'+(nt>=meta?' ✓':'')}
 function renderLoteSel(){
-  $('fundoSel').innerHTML=`<option value="">Todos los fundos</option>`+FUNDOS.map(f=>`<option value="${esc(f)}"${f===S.ff?' selected':''}>${esc(FLBL[f]||f)}</option>`).join('')+(S.lotes.some(l=>l.fundo&&!FUNDOS.includes(canonF(l.fundo)))?'':'');
-  const vs=varieties();if(S.vf&&!vs.some(v=>norm(v)===norm(S.vf)))S.vf='';
-  $('varSel').innerHTML=`<option value="">Todas las variedades</option>`+vs.map(v=>`<option value="${esc(v)}"${norm(v)===norm(S.vf)?' selected':''}>${esc(v)}</option>`).join('');
-  const cur=lote(),ck=lkey(cur.fundo,cur.nombre),L=lotesList();
-  if(!L.some(x=>x.k===ck))L.unshift({k:ck,own:S.cl});
-  const lab=x=>{const l=x.own!==undefined?S.lotes[x.own]:S.lotes.find(y=>lkey(y.fundo,y.nombre)===x.k),c=x.cat||l;
-    const fr=l?sum(l.trees.map(t=>sum(t.c))):0,nt=l?l.trees.filter(t=>sum(t.c)).length:0;
-    return (S.ff?'':(c.fundo?c.fundo+' · ':''))+(c.nombre||'Lote sin nombre')+(c.variedad?' · '+c.variedad:'')+(num(c.ha)?' · '+f2(num(c.ha))+' ha':'')+(nt?` · ${nt} árb · ${f0(fr)} fr`:'')};
-  $('loteSel').innerHTML=L.map(x=>`<option value="${esc(x.k)}"${x.k===ck?' selected':''}>${esc(lab(x))}</option>`).join('');
+  $('fundoSel').innerHTML=(S.ff?'':'<option value="">— Fundo —</option>')+FUNDOS.map(f=>`<option value="${esc(f)}"${f===S.ff?' selected':''}>${esc(FLBL[f]||f)}</option>`).join('');
+  const ck=hasL()?lkey(lote().fundo,lote().nombre):'';
+  const L=S.ff?CAT.filter(c=>c.fundo===S.ff):[];
+  $('loteSel').innerHTML=(ck?'':`<option value="">${S.ff?'— Elige el lote —':'← Primero el fundo'}</option>`)+L.map(c=>{const k=lkey(c.fundo,c.nombre);return`<option value="${esc(k)}"${k===ck?' selected':''}>${esc(loteLabel(c))}</option>`}).join('');
+  $('loteSel').disabled=!S.ff;$('fundoSel').classList.toggle('need',!S.ff);$('loteSel').classList.toggle('need',!!S.ff&&!ck);
 }
 function renderTabs(){
   const l=lote();
@@ -322,27 +340,41 @@ function renderSheet(){
 }
 function renderTotals(){
   const l=lote(),t=tree(),tot=sum(t.c);
-  $('tInfo').textContent=loteFull(l,S.cl)+' · '+tot+' frutos';
+  $('tInfo').textContent=`${tot} frutos · ${hechos(l)} de ${metaPl(l)} árboles`;
   $('padTot').textContent=tot+' frutos';
   $('keys').innerHTML=CALS.map((c,k)=>`<button class="k" data-k="${k}">${LBL[k].replace(' mm','')}<small>${t.c[k]}</small></button>`).join('');
 }
-function renderAll(){renderLoteSel();renderTabs();renderSheet()}
+function renderAll(){
+  renderLoteSel();const ok=hasL();
+  $('pickMsg').hidden=ok;$('contarBody').hidden=!ok;$('tabs').hidden=!ok||location.hash.length>1&&location.hash!=='#contar';
+  document.querySelectorAll('#pad button').forEach(b=>b.disabled=!ok);
+  if(!ok){$('keys').innerHTML=CALS.map((c,k)=>`<button class="k" disabled>${LBL[k].replace(' mm','')}<small>–</small></button>`).join('');$('padTot').textContent='Elige el lote';return}
+  renderLcard();fillForm();renderTabs();renderSheet()}
+function renderLcard(){
+  if(!hasL())return;const l=lote(),h=hechos(l),m=metaPl(l);
+  $('lSum').innerHTML=`${esc(l.fundo)} · ${esc(l.nombre)}`+(num(l.dens)?'':'<small>falta densidad</small>');
+  $('lProgTxt').textContent=`${h} / ${m} árboles`;
+  const pb=$('lProg');pb.style.width=Math.min(100,h/m*100).toFixed(1)+'%';pb.classList.toggle('done',h>=m);
+  $('lInfo').innerHTML=`${esc(l.variedad)} · ${f2(num(l.ha))} ha<small>${num(l.dens)?f0(num(l.dens))+' plantas/ha':'Pon la densidad del lote (una sola vez)'}</small>`;
+  $('lMeta').textContent=`A ${f1(mpha())} plantas por hectárea, en ${f2(num(l.ha))} ha te tocan ${m} árboles. Llevas ${h}${h>=m?' — muestreo completo.':', te faltan '+(m-h)+'.'}`;
+}
 
 let flashT;
 function add(k,delta){
-  const t=tree();if(delta<0&&!t.c[k])return;
+  if(!hasL())return;const t=tree();if(delta<0&&!t.c[k])return;
   t.c[k]+=delta;
   if(delta>0){S.undo.push([S.cl,lote().cur,k]);if(S.undo.length>500)S.undo.shift();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
   renderCal(k);CALS.forEach((_,j)=>{if(j!==k){const e=$('cal'+j);if(e)e.querySelector('.num small').textContent=pct(t.c[j],sum(t.c))}});
-  renderTotals();renderTabs();renderLoteSel();
+  const was=hechos(lote());renderTotals();renderTabs();renderLoteSel();renderLcard();
+  if(delta>0&&sum(t.c)===1&&hechos(lote())===metaPl(lote()))toast(`¡Listo! Ya tienes los ${metaPl(lote())} árboles de ${lote().nombre}`);
   const el=$('cal'+k);if(el){el.classList.add('flash');clearTimeout(flashT);flashT=setTimeout(()=>el.classList.remove('flash'),180)}
   save();
 }
 function undo(){
-  const u=S.undo.pop();if(!u){toast('Nada que deshacer');return}
+  if(!hasL())return;const u=S.undo.pop();if(!u){toast('Nada que deshacer');return}
   const [li,ti,k]=u,L=S.lotes[li];if(!L||!L.trees[ti]||!L.trees[ti].c[k])return undo();
   if(li!==S.cl||ti!==L.cur){S.cl=li;L.cur=ti;renderAll()}
-  tree().c[k]--;renderCal(k);renderTotals();renderTabs();renderLoteSel();toast('Quitado 1 de '+LBL[k]);save();
+  tree().c[k]--;renderCal(k);renderTotals();renderTabs();renderLoteSel();renderLcard();toast('Quitado 1 de '+LBL[k]);save();
 }
 function confirmBtn(btn,label,fn){
   if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;fn();return}
@@ -386,7 +418,7 @@ function calc(l){
 }
 
 // ---------- resumen ----------
-function fillForm(){const l=lote();['nombre','fundo','variedad','ha','dens','fecha','evaluador','grow','target','fpk'].forEach(k=>{const el=$('f_'+k);if(el&&document.activeElement!==el)el.value=l[k]??''});[0,1,2].forEach(i=>{const el=$('p_'+i);if(document.activeElement!==el)el.value=(S.precios||[])[i]??''})}
+function fillForm(){if(!hasL())return;const l=lote();['dens','fecha','evaluador','grow','target','fpk'].forEach(k=>{const el=$('f_'+k);if(el&&document.activeElement!==el)el.value=l[k]??''});[0,1,2].forEach(i=>{const el=$('p_'+i);if(document.activeElement!==el)el.value=(S.precios||[])[i]??''});if(document.activeElement!==$('g_mpha'))$('g_mpha').value=S.mpha??3}
 function renderTable(){
   const l=lote(),n=l.trees.length,T=CALS.map((_,k)=>sum(l.trees.map(t=>t.c[k]))),G=sum(T);
   let h='<thead><tr><th>Árbol</th>'+CALS.map(c=>`<th>${esc(c)}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
@@ -447,8 +479,8 @@ async function drawBoceto(){
 
 // ---------- cosecha ----------
 let scope=S.scope||'lote';
-function scoped(){return S.lotes.map((l,i)=>({l,i,r:calc(l)})).filter(x=>x.r.n&&(!S.ff||canonF(x.l.fundo)===S.ff)&&(!S.vf||norm(x.l.variedad)===norm(S.vf)))}
-function scopeName(){return[S.ff?(FLBL[S.ff]||S.ff):'todos los fundos',S.vf||''].filter(Boolean).join(' · ')}
+function scoped(){return S.lotes.map((l,i)=>({l,i,r:calc(l)})).filter(x=>x.r.n&&(!S.kf||x.l.fundo===S.kf)&&(!S.kv||x.l.variedad===S.kv))}
+function scopeName(){return[S.kf?(FLBL[S.kf]||S.kf):'todos los fundos',S.kv||''].filter(Boolean).join(' · ')}
 function kpi(label,val,sub,big){return`<div class="kpi${big?' big':''}"><span>${label}</span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</div>`}
 function barsHTML(months,mk,unit,fmt){
   const mx=Math.max(...mk.map(k=>months[k]),1e-9),tot=sum(mk.map(k=>months[k]));
@@ -459,10 +491,17 @@ function renderCosecha(){
   document.querySelectorAll('#scope button').forEach(b=>b.classList.toggle('on',b.dataset.s===scope));
   $('supSec').hidden=scope!=='lote';
   let h='';
+  $('kFilt').hidden=scope!=='todos';
+  if(scope==='todos'){
+    $('kFundo').innerHTML='<option value="">Todos los fundos</option>'+FUNDOS.map(f=>`<option value="${esc(f)}"${f===S.kf?' selected':''}>${esc(FLBL[f]||f)}</option>`).join('');
+    const vs=[...new Set(CAT.filter(c=>!S.kf||c.fundo===S.kf).map(c=>c.variedad))].sort();if(S.kv&&!vs.includes(S.kv))S.kv='';
+    $('kVar').innerHTML='<option value="">Todas las variedades</option>'+vs.map(v=>`<option value="${esc(v)}"${v===S.kv?' selected':''}>${esc(v)}</option>`).join('');
+  }
+  if(scope==='lote'&&!hasL()){$('kOut').innerHTML='<div class="warn">Elige el fundo y el lote arriba, o toca «Todos los lotes».</div>';$('supSec').hidden=true;return}
   if(scope==='lote'){
     const l=lote(),r=calc(l),nm=esc(loteName(l,S.cl));
     if(!r.n){$('kOut').innerHTML=`<div class="warn">Todavía no hay frutos contados en ${nm}.</div>`;return}
-    if(!r.ok)h+=`<div class="warn">Para calcular toneladas falta ${!r.ha&&!r.dens?'hectáreas y densidad':!r.ha?'hectáreas':'densidad'} de ${nm}. Llénalo en <a href="#resumen">Resumen → Datos del lote</a>.</div>`;
+    if(!r.ok)h+=`<div class="warn">Para calcular toneladas falta ${!r.ha&&!r.dens?'hectáreas y densidad':!r.ha?'hectáreas':'densidad'} de ${nm}. Ponla en <a href="#contar">Contar</a>, debajo del nombre del lote.</div>`;
     h+='<div class="kpis">';
     h+=kpi('Toneladas estimadas en el lote',r.tnl!=null?f1(r.tnl)+' TN':'–',r.ha?f2(r.ha)+' ha':'',true);
     h+=kpi('Toneladas por hectárea',r.tnha!=null?f1(r.tnha):'–','TN/ha');
@@ -482,19 +521,20 @@ function renderCosecha(){
     const rs=scoped();
     if(!rs.length){$('kOut').innerHTML=`<div class="warn">Todavía no hay frutos contados en ${esc(scopeName())}.</div>`;return}
     const miss=rs.filter(x=>!x.r.ok).map(x=>esc(loteFull(x.l,x.i)));
-    if(miss.length)h+=`<div class="warn">Faltan hectáreas o densidad en: ${miss.join(', ')}. Llénalo en Resumen → Datos del lote. Esos lotes no suman toneladas.</div>`;
+    if(miss.length)h+=`<div class="warn">Falta la densidad en: ${miss.join(', ')}. Se pone en Contar, debajo del nombre del lote. Esos lotes no suman toneladas.</div>`;
     const okr=rs.filter(x=>x.r.ok),TT=sum(okr.map(x=>x.r.tnl)),HA=sum(okr.map(x=>x.r.ha)),V=sum(okr.map(x=>x.r.valor||0));
     const months={};okr.forEach(x=>x.r.mk.forEach(k=>months[k]=(months[k]||0)+x.r.months[k]));const mk=Object.keys(months).map(Number).sort((a,b)=>a-b);
     const peak=mk.length?mk.reduce((a,b)=>months[b]>months[a]?b:a):null;
     h+='<div class="kpis">'+kpi('Toneladas estimadas (todos los lotes)',okr.length?f1(TT)+' TN':'–',f2(HA)+' ha con datos',true)+kpi('Promedio',HA?f1(TT/HA):'–','TN/ha')+kpi('Cosecha principal',peak!=null?mesLbl(peak):'–','')+(V?kpi('Valor estimado',`S/ ${f0(V)}`,'',true):'')+'</div>';
-    h+=`<p class="note" style="margin:-4px 0 10px">Mostrando: ${esc(scopeName())}. Cambia el fundo o la variedad arriba para filtrar.</p><section class="sec"><h2>Por lote</h2><div class="scroll"><table><thead><tr><th>Lote</th><th>Ha</th><th>Pl/ha</th><th>Plantas</th><th>Frutos/pl</th><th>TN/ha</th><th>TN lote</th><th>Cosecha principal</th></tr></thead><tbody>`;
-    h+=rs.map(x=>`<tr><td>${esc(S.ff?loteName(x.l,x.i):loteFull(x.l,x.i))}</td><td>${x.r.ha?f2(x.r.ha):'–'}</td><td>${x.r.dens?f0(x.r.dens):'–'}</td><td>${x.r.n}</td><td>${f0(x.r.mean)}</td><td>${x.r.tnha!=null?f1(x.r.tnha):'–'}</td><td>${x.r.tnl!=null?f1(x.r.tnl):'–'}</td><td>${x.r.peak!=null?mesLbl(x.r.peak):'–'}</td></tr>`).join('');
+    h+=`<p class="note" style="margin:-4px 0 10px">Mostrando: ${esc(scopeName())}.</p><section class="sec"><h2>Por lote</h2><div class="scroll"><table><thead><tr><th>Lote</th><th>Ha</th><th>Pl/ha</th><th>Árboles (de meta)</th><th>Frutos/pl</th><th>TN/ha</th><th>TN lote</th><th>Cosecha principal</th></tr></thead><tbody>`;
+    h+=rs.map(x=>`<tr><td>${esc(S.kf?loteName(x.l,x.i):loteFull(x.l,x.i))}</td><td>${x.r.ha?f2(x.r.ha):'–'}</td><td>${x.r.dens?f0(x.r.dens):'–'}</td><td>${x.r.n}/${metaPl(x.l)}</td><td>${f0(x.r.mean)}</td><td>${x.r.tnha!=null?f1(x.r.tnha):'–'}</td><td>${x.r.tnl!=null?f1(x.r.tnl):'–'}</td><td>${x.r.peak!=null?mesLbl(x.r.peak):'–'}</td></tr>`).join('');
     h+=`</tbody><tfoot><tr><td>Total</td><td>${f2(HA)}</td><td></td><td>${sum(rs.map(x=>x.r.n))}</td><td></td><td>${HA?f1(TT/HA):'–'}</td><td>${f1(TT)}</td><td></td></tr></tfoot></table></div></section>`;
     if(mk.length)h+=`<section class="sec"><h2>Calendario de cosecha (todos)</h2>${barsHTML(months,mk,'TN',f1)}</section>`;
   }
   $('kOut').innerHTML=h;
 }
 async function drawCosecha(){
+  if(scope==='lote'&&!hasL())return;
   await fontsReady();
   const W=1200,isL=scope==='lote';
   let rows,months,mk,head,title,info,kp;
@@ -513,9 +553,9 @@ async function drawCosecha(){
     title='Estimado de cosecha — '+scopeName();info=`${rs.length} lotes  ·  ${f2(HA)} ha con datos`;
     kp=[['TN estimadas',f1(TT)],['TN/ha promedio',HA?f1(TT/HA):'–'],['plantas evaluadas',String(sum(rs.map(x=>x.r.n)))],['cosecha principal',peak!=null?mesLbl(peak):'–']];
     head=['Lote','Ha','Pl/ha','Plantas','Frutos/pl','TN/ha','TN lote'];
-    rows=rs.map(x=>[S.ff?loteName(x.l,x.i):loteFull(x.l,x.i),x.r.ha?f2(x.r.ha):'–',x.r.dens?f0(x.r.dens):'–',String(x.r.n),f0(x.r.mean),x.r.tnha!=null?f1(x.r.tnha):'–',x.r.tnl!=null?f1(x.r.tnl):'–']);
+    rows=rs.map(x=>[S.kf?loteName(x.l,x.i):loteFull(x.l,x.i),x.r.ha?f2(x.r.ha):'–',x.r.dens?f0(x.r.dens):'–',String(x.r.n),f0(x.r.mean),x.r.tnha!=null?f1(x.r.tnha):'–',x.r.tnl!=null?f1(x.r.tnl):'–']);
     rows.push(['Total',f2(HA),'',String(sum(rs.map(x=>x.r.n))),'',HA?f1(TT/HA):'–',f1(TT)]);
-    const V=sum(okr.map(x=>x.r.valor||0));var foot='Lotes sin hectáreas o densidad no suman toneladas'+(V?` · valor estimado S/ ${f0(V)}`:'');
+    const V=sum(okr.map(x=>x.r.valor||0));var foot='Lotes sin densidad no suman toneladas'+(V?` · valor estimado S/ ${f0(V)}`:'');
   }
   const rh=40,tY=250,tH=rh*(rows.length+1),cY=tY+tH+70,bars=mk.length,H=cY+50+bars*44+80;
   const {cv,c,ink,soft,F,line,txt}=paper(W,H),L=40,R=W-40;
@@ -547,118 +587,58 @@ function csv(){
   S.lotes.forEach((l,i)=>{const r=calc(l);if(!r.n)return;rows.push([l.fundo,loteName(l,i),l.variedad,r.ha??'',r.dens??'',r.n,r.mean.toFixed(1),r.tnha!=null?r.tnha.toFixed(2):'',r.tnl!=null?r.tnl.toFixed(2):'',r.peak!=null?mesLbl(r.peak):'',r.valor!=null?r.valor.toFixed(0):''])});
   return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 }
-const fname=(p,ext)=>p+'_'+[lote().fundo,loteName(lote(),S.cl),today()].filter(Boolean).join('_').replace(/[^\w\-.]+/g,'_')+'.'+ext;
+const fname=(p,ext)=>p+'_'+(hasL()?[lote().fundo,lote().nombre,today()]:[today()]).filter(Boolean).join('_').replace(/[^\w\-.]+/g,'_')+'.'+ext;
 // Importar: SUMA a lo que ya hay. Nunca borra otros fundos ni lotes.
 // Cada árbol lleva un ID: si el mismo árbol vuelve a llegar, se actualiza en vez de duplicarse.
 function importCSV(txt){
   const lines=txt.replace(/^﻿/,'').split(/\r?\n/).map(l=>l.split(/;|\t/).map(c=>c.trim().replace(/^"|"$/g,'')));
-  const MAP={variedad:'variedad',hectareas:'ha',ha:'ha',densidad:'dens',fecha:'fecha',evaluador:'evaluador',crecimiento:'grow',calibrecosecha:'target',frutoskg:'fpk'};
-  let cur=null,pendF='',added=0,updated=0,same=0;const created=new Set(),touched=new Set();
-  const getL=(name,fundo)=>{const k=lkey(fundo,name);let l=S.lotes.find(x=>lkey(x.fundo,x.nombre)===k);
-    if(!l){const c=CAT.find(x=>lkey(x.fundo,x.nombre)===k);l=newLote(null,c||null);if(!c){l.nombre=name||'';l.fundo=canonF(fundo)}l.trees=[];S.lotes.push(l);created.add(l)}
-    return l};
+  const MAP={densidad:'dens',fecha:'fecha',evaluador:'evaluador',crecimiento:'grow',calibrecosecha:'target',frutoskg:'fpk'};
+  const blocks=[];let cur=null,pendF='';
   for(const r of lines){
     const k=norm(r[0]);
     if(k==='resumencosecha')break;
-    if(k==='fundo'){pendF=r[1]||'';if(cur&&created.has(cur)&&!cur.fundo){cur.fundo=canonF(pendF)}continue}
-    if(k==='lote'){cur=getL(r[1]||'',pendF);continue}
-    if(MAP[k]!==undefined){if(!cur)cur=getL('',pendF);const f=MAP[k],v=r[1];
-      if(v!==undefined&&v!==''&&(created.has(cur)||cur[f]===''||cur[f]==null||(['ha','dens'].includes(f)&&!num(cur[f]))))cur[f]=v;continue}
-    if(k.startsWith('preciosspor'))continue; // los precios de quien importa no se cambian
+    if(k==='fundo'){pendF=r[1]||'';if(cur&&!cur.fundo)cur.fundo=pendF;continue}
+    if(k==='lote'){cur={fundo:pendF,nombre:r[1]||'',meta:{},trees:[]};blocks.push(cur);continue}
+    if(MAP[k]!==undefined){if(cur&&r[1])cur.meta[MAP[k]]=r[1];continue}
     const m=k.match(/^(arbol|planta)(\d+)$/);
     if(m){const c=r.slice(1,7).map(v=>parseInt(v,10));if(c.length!==6||!c.every(v=>Number.isFinite(v)&&v>=0))continue;
-      if(!cur)cur=getL('',pendF);
-      const id=(r[8]||'').trim();
-      const ex=id?cur.trees.find(t=>t.id===id):cur.trees.find(t=>t.n===+m[2]&&t.c.join()===c.join());
-      if(ex){if(ex.c.join()===c.join())same++;else{ex.c=c;updated++}touched.add(cur);continue}
-      cur.trees=cur.trees.filter(t=>sum(t.c)>0||t.id===tree()?.id);
-      let n=+m[2];while(cur.trees.some(x=>x.n===n))n++;cur.trees.push({n,c,id:id||uid()});cur.trees.sort((a,b)=>a.n-b.n);added++;touched.add(cur)}
+      if(!cur){cur={fundo:pendF,nombre:'',meta:{},trees:[]};blocks.push(cur)}cur.trees.push({n:+m[2],c,id:(r[8]||'').trim()||null})}
   }
-  S.lotes.forEach(l=>{if(!l.trees.length)l.trees=[newTree(1)];l.cur=Math.min(l.cur||0,l.trees.length-1)});
-  if(!added&&!updated&&!same){toast('No encontré árboles en ese archivo');return}
-  const first=[...touched][0];if(first){S.cl=S.lotes.indexOf(first);S.ff=FUNDOS.includes(canonF(first.fundo))?canonF(first.fundo):'';S.vf=''}
+  let a=0,u=0,same=0,skip=0;const touched=[];
+  for(const bl of blocks){
+    const c=matchCat(bl.fundo,bl.nombre);if(!c){skip+=bl.trees.length;continue}
+    const k=lkey(c.fundo,c.nombre);let l=S.lotes.find(x=>lkey(x.fundo,x.nombre)===k);
+    if(!l){l=newLote(null,c);l.trees=[];S.lotes.push(l)}
+    for(const f in bl.meta){if(f==='dens'?!num(l.dens):!l[f]||l.trees.every(t=>!sum(t.c)))l[f]=bl.meta[f]}
+    const r=mergeTrees(l,bl.trees);a+=r.a;u+=r.u;same+=r.same;if(!l.trees.length)l.trees=[newTree(1)];l.cur=Math.min(l.cur||0,l.trees.length-1);if(!touched.includes(l))touched.push(l);
+  }
+  if(!a&&!u&&!same){toast(skip?'Ese archivo no indica un fundo y lote del campo. No se cargó nada.':'No encontré árboles en ese archivo');return}
+  if(touched[0]){S.cl=S.lotes.indexOf(touched[0]);S.ff=touched[0].fundo}
   S.undo=[];renderAll();save();route();
-  const pl=(n,a,b)=>n+' '+(n===1?a:b);const msg=[added&&pl(added,'árbol nuevo','árboles nuevos'),updated&&pl(updated,'actualizado','actualizados'),same&&!added&&!updated&&'ya estaban cargados'].filter(Boolean).join(' · ');
-  toast(msg+' · '+touched.size+(touched.size>1?' lotes':' lote'));
+  const pl=(n,x,y)=>n+' '+(n===1?x:y);
+  toast([a&&pl(a,'árbol nuevo','árboles nuevos'),u&&pl(u,'actualizado','actualizados'),same&&!a&&!u&&'ya estaban cargados',skip&&pl(skip,'árbol sin lote válido (no se cargó)','árboles sin lote válido (no se cargaron)')].filter(Boolean).join(' · ')+' · '+pl(touched.length,'lote','lotes'));
 }
 
 // ---------- vista ----------
 function route(){
   const h=location.hash.slice(1),r=['resumen','cosecha'].includes(h)?h:'contar';
   ['contar','resumen','cosecha'].forEach(v=>$(v).hidden=v!==r);
-  $('pad').hidden=r!=='contar';$('tabs').hidden=r!=='contar';
+  $('pad').hidden=r!=='contar';$('tabs').hidden=r!=='contar'||!hasL();
   $('vC').className=r==='contar'?'on':'';$('vR').className=r==='resumen'?'on':'';$('vK').className=r==='cosecha'?'on':'';
-  if(r==='resumen'){fillForm();renderTable();drawBoceto()}
+  if(r==='resumen'){const ok=hasL();$('rNo').hidden=ok;document.querySelectorAll('#resumen > section, #rCard').forEach((e,i)=>{if(e.id==='rCard'||!e.querySelector('#impFile,#reset'))e.hidden=!ok});
+    if(ok){const l=lote(),r2=calc(l);$('rInfo').innerHTML=`${esc(l.fundo)} · ${esc(l.nombre)}<small>${esc(l.variedad)} · ${f2(num(l.ha))} ha · ${num(l.dens)?f0(num(l.dens))+' plantas/ha':'falta densidad'} · ${hechos(l)} de ${metaPl(l)} árboles · conteo del ${esc(fmtD(parseDate(l.fecha)))}${l.evaluador?' · '+esc(l.evaluador):''}</small>`;renderTable();drawBoceto()}}
   if(r==='cosecha'){renderCosecha();drawCosecha()}
 }
 let redrawT;
 function onField(e){
   const el=e.target;
-  if(el.id.startsWith('p_')){S.precios=S.precios||[];S.precios[+el.id.slice(2)]=el.value}else{const k=el.id.slice(2),l=lote();l[k]=k==='fundo'?el.value:el.value}
+  if(el.id.startsWith('p_')){S.precios=S.precios||[];S.precios[+el.id.slice(2)]=el.value}else if(el.id==='g_mpha'){S.mpha=el.value;renderLoteSel();renderLcard();renderTotals()}else{if(!hasL())return;lote()[el.id.slice(2)]=el.value}
   save();
-  if(['f_nombre','f_fundo','f_variedad','f_ha'].includes(el.id)){renderLoteSel();renderTotals()}
+  if(el.id==='f_dens'&&hasL())renderLcard();
   clearTimeout(redrawT);redrawT=setTimeout(()=>{const h=location.hash;if(h==='#resumen')drawBoceto();if(h==='#cosecha'){renderCosecha();drawCosecha()}},450);
 }
 
-// ---------- voz: interpretar ----------
-const W1={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29};
-const TENS={treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
-const clsOf=v=>v<40?0:v<46?1:v<51?2:v<56?3:v<61?4:5;
-function tokens(txt){
-  let t=txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  t=t.replace(/(\d),(\d)/g,'$1.$2').replace(/(treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)i(\w)/g,'$1 y $2');
-  t=t.replace(/\d[\d.]*/g,m=>{m=m.replace(/\.$/,'');
-    if(/^\d+$/.test(m)){const v=+m;return String(v>=200&&v<=1100?v/10:v)}
-    if(/^\d+\.\d$/.test(m))return m;
-    const parts=m.match(/\d{2,3}(?:\.\d)?/g);return parts?parts.join(' '):m});
-  t=t.replace(/milimetros?|mm\b/g,' ');
-  const raw=t.match(/\d+(?:\.\d+)?|[a-zñ]+|[-x×]/g)||[],out=[];
-  for(let i=0;i<raw.length;i++){const w=raw[i];
-    if(/^\d/.test(w)){out.push({n:parseFloat(w)});continue}
-    if(w in TENS){let v=TENS[w];if(raw[i+1]==='y'&&W1[raw[i+2]]!==undefined&&W1[raw[i+2]]<10){v+=W1[raw[i+2]];i+=2}else if(W1[raw[i+1]]!==undefined&&W1[raw[i+1]]<10){v+=W1[raw[i+1]];i++}out.push({n:v});continue}
-    if(w in W1){out.push({n:W1[w]});continue}
-    out.push({w});}
-  return out;
-}
-function parseVoice(txt){
-  const T=tokens(txt),acts=[];let last=null;
-  const isW=(k,...ws)=>T[k]&&ws.includes(T[k].w);
-  for(let i=0;i<T.length;i++){const t=T[i];
-    if(isW(i,'deshacer','borra','borrar','quita','quitar','elimina','eliminar','anula','anular','corrige')){acts.push({undo:1});last=null;continue}
-    if(isW(i,'siguiente','nuevo','otro')&&isW(i+1,'arbol','planta')){acts.push({tree:'new'});i++;last=null;continue}
-    if(isW(i,'arbol','planta')&&T[i+1]&&T[i+1].n!==undefined){acts.push({tree:T[i+1].n});i++;last=null;continue}
-    if(isW(i,'menos','menor','bajo')){let j=i+1;if(isW(j,'de','a','que'))j++;if(T[j]&&T[j].n>=30){last={c:0,k:1,v:'< '+T[j].n};acts.push(last);i=j;continue}}
-    if(isW(i,'mas','mayor','encima')&&T[i+1]&&!(T[i-1]&&T[i-1].n!==undefined)){let j=i+1;if(isW(j,'de','a','que'))j++;if(T[j]&&T[j].n>=55){last={c:5,k:1,v:'> '+T[j].n};acts.push(last);i=j;continue}}
-    if(isW(i,'por','x','veces')||(T[i].w==='×')){const m=T[i+1]&&T[i+1].n;if(last&&m>=1&&m<=50){last.k=m;i++}continue}
-    if(t.n!==undefined){let v=t.n;
-      if(isW(i+1,'coma','punto','con')&&T[i+2]&&T[i+2].n!==undefined&&T[i+2].n<10){v+=T[i+2].n/10;i+=2}
-      else if(Number.isInteger(v)&&T[i+1]&&T[i+1].n!==undefined&&Number.isInteger(T[i+1].n)&&T[i+1].n<10){v+=T[i+1].n/10;i++}
-      v=Math.round(v*10)/10;
-      if(v<20||v>110)continue;
-      let j=i+1;if(isW(j,'a','al','hasta')||(T[j]&&T[j].w==='-'))j++;
-      if(j>i+1&&T[j]&&T[j].n!==undefined&&T[j].n-v>=3&&T[j].n-v<=6)i=j;
-      if(isW(i+1,'a')&&isW(i+2,'mas')){if(v>=60)v=61;i+=2}
-      last={c:clsOf(v),k:1,v:String(v)};acts.push(last);continue}
-  }
-  return acts;
-}
-function vlog(msg,bad){const d=document.createElement('div');d.textContent=msg;if(bad)d.className='bad';const L=$('vlog');L.prepend(d);while(L.children.length>4)L.lastChild.remove()}
-function addTree(n){const l=lote();n=n||Math.max(0,...l.trees.map(t=>t.n))+1;let i=l.trees.findIndex(t=>t.n===n);if(i<0){l.trees.push(newTree(n));i=l.trees.length-1}l.cur=i;renderAll();save()}
-function applyVoice(txt){
-  txt=txt.trim();if(!txt)return;
-  const acts=parseVoice(txt);
-  if(!acts.length){vlog('«'+txt+'» → no entendí un diámetro',1);return}
-  const parts=[];
-  for(const a of acts){
-    if(a.undo){undo();parts.push('deshacer');continue}
-    if(a.tree){addTree(a.tree==='new'?0:a.tree);parts.push('Árbol '+tree().n);continue}
-    for(let q=0;q<a.k;q++)add(a.c,1);
-    parts.push(a.v+' → '+CALS[a.c]+(a.k>1?' ×'+a.k:''));
-  }
-  vlog('«'+txt+'»  '+parts.join(' · '));
-}
-function micState(st){const on=st!=='idle';$('mic').classList.toggle('on',on);$('micTxt').textContent=on?'Parar':'Voz';$('voice').hidden=!on&&!$('vlog').children.length;if(!on)$('live').textContent='Toca Voz para seguir dictando'}
-const LISTEN_MSG='Escuchando… di solo los números: «40.5, 47.3, 52»';
+function addTree(n){if(!hasL())return;const l=lote();n=n||Math.max(0,...l.trees.map(t=>t.n))+1;let i=l.trees.findIndex(t=>t.n===n);if(i<0){l.trees.push(newTree(n));i=l.trees.length-1}l.cur=i;renderAll();save()}
 
 // ---------- guardado (celular) ----------
 let saveT;
@@ -669,25 +649,6 @@ async function share(data,ext,prefix){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conteo por calibre'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado');
 }
-// ---------- voz (Chrome) ----------
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let REC=null,listening=false,lock=null;
-async function keepAwake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
-function listen(){
-  REC=new SR();REC.lang='es-PE';REC.continuous=false;REC.interimResults=true;REC.maxAlternatives=1;
-  REC.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){$('live').textContent='…';applyVoice(r[0].transcript)}else interim+=r[0].transcript}if(interim)$('live').textContent=interim};
-  REC.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;toast('Sin permiso de micrófono')}else if(e.error==='network'){listening=false;toast('La voz necesita internet')}else if(e.error==='audio-capture'){listening=false;toast('No se encontró micrófono')}};
-  REC.onend=()=>{if(listening){setTimeout(()=>{if(listening)try{listen()}catch(e){listening=false;micState('idle')}},150)}else{micState('idle');keepAwake(false)}};
-  REC.start();
-}
-$('mic').addEventListener('click',()=>{
-  if(!SR){toast('Este navegador no tiene voz: abre la app en Chrome');return}
-  if(listening){listening=false;try{REC&&REC.stop()}catch(e){}micState('idle');keepAwake(false);return}
-  listening=true;$('voice').hidden=false;$('live').textContent=LISTEN_MSG;micState('listening');keepAwake(true);
-  try{listen()}catch(e){listening=false;micState('idle');toast('No se pudo iniciar la voz')}
-});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){listening=false;try{REC.stop()}catch(e){}micState('idle')}});
-if(!SR)$('mic').style.opacity=.5;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 
@@ -698,18 +659,17 @@ $('undo').addEventListener('click',undo);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add){addTree(0);setTimeout(()=>$('tabs').scrollTo({left:9999,behavior:'smooth'}),30);window.scrollTo(0,0);return}
   lote().cur=+b.dataset.i;renderAll();save();window.scrollTo(0,0)});
-$('loteSel').addEventListener('change',e=>{if(openKey(e.target.value)){S.undo=S.undo||[];renderAll();save();route()}});
-$('fundoSel').addEventListener('change',e=>{S.ff=e.target.value;S.vf='';const L=lotesList();const ck=lkey(lote().fundo,lote().nombre);if(L.length&&!L.some(x=>x.k===ck))openKey(L[0].k);renderAll();save();route()});
-$('varSel').addEventListener('change',e=>{S.vf=e.target.value;const L=lotesList();const ck=lkey(lote().fundo,lote().nombre);if(L.length&&!L.some(x=>x.k===ck))openKey(L[0].k);renderAll();save();route()});
-$('addLote').addEventListener('click',()=>{const l=newLote(lote());l.fundo=S.ff||lote().fundo;l.variedad=S.vf||'';l.ha='';S.lotes.push(l);S.cl=S.lotes.length-1;renderAll();save();location.hash='#resumen';route();setTimeout(()=>$('f_nombre').focus(),100);toast('Lote nuevo: ponle nombre, hectáreas y densidad')});
-$('delTree').addEventListener('click',e=>confirmBtn(e.currentTarget,'Quitar este árbol',()=>{
+$('loteSel').addEventListener('change',e=>{if(openKey(e.target.value)){renderAll();save();route();window.scrollTo(0,0)}});
+$('fundoSel').addEventListener('change',e=>{S.ff=e.target.value;if(hasL()&&lote().fundo!==S.ff)S.cl=-1;renderAll();save();route()});
+$('kFundo').addEventListener('change',e=>{S.kf=e.target.value;save();renderCosecha();drawCosecha()});
+$('kVar').addEventListener('change',e=>{S.kv=e.target.value;save();renderCosecha();drawCosecha()});
+$('delTree').addEventListener('click',e=>hasL()&&confirmBtn(e.currentTarget,'Quitar este árbol',()=>{
   const l=lote();if(l.trees.length===1){l.trees[0]=newTree(l.trees[0].n)}else{l.trees.splice(l.cur,1);l.cur=Math.max(0,l.cur-1)}
   S.undo=[];renderAll();save();toast('Árbol quitado')}));
-$('delLote').addEventListener('click',e=>confirmBtn(e.currentTarget,'Borrar este lote',()=>{
-  S.lotes.splice(S.cl,1);S.cl=-1;S.undo=[];ensureLote();renderAll();save();route();toast('Lote borrado (los otros lotes siguen igual)')}));
-$('reset').addEventListener('click',e=>confirmBtn(e.currentTarget,'Borrar todo',()=>{const p=S.precios,ff=S.ff;S=fresh();S.precios=p;S.ff=ff;ensureLote();renderAll();save();location.hash='#contar';toast('Todo borrado')}));
+$('delLote').addEventListener('click',e=>{if(!hasL())return;confirmBtn(e.currentTarget,'Borrar el conteo de este lote',()=>{
+  S.lotes.splice(S.cl,1);S.cl=-1;S.undo=[];renderAll();save();route();toast('Conteo del lote borrado (los otros lotes siguen igual)')})});
+$('reset').addEventListener('click',e=>confirmBtn(e.currentTarget,'Borrar todo',()=>{const p=S.precios;S=fresh();S.precios=p;renderAll();save();location.hash='#contar';toast('Todo borrado')}));
 document.querySelectorAll('.form input').forEach(el=>el.addEventListener('input',onField));
-$('f_fundo').addEventListener('change',()=>{lote().fundo=canonF(lote().fundo);save();renderLoteSel()});
 document.querySelectorAll('#scope button').forEach(b=>b.addEventListener('click',()=>{scope=b.dataset.s;S.scope=scope;save();renderCosecha();drawCosecha()}));
 $('savePng').addEventListener('click',()=>bocetoBlob?share(bocetoBlob,'png','Conteo'):toast('Espera un momento'));
 $('saveCsv').addEventListener('click',()=>share(csv(),'csv','Conteo'));
