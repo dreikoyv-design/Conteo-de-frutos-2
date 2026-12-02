@@ -159,7 +159,8 @@ tfoot td{font-weight:700}
   <section class="sec">
     <h2>Boceto del lote (20 frutos por línea)</h2>
     <img id="img" class="img" alt="Boceto del conteo por calibre">
-    <div class="btns"><button id="savePng">Compartir imagen</button><button id="saveCsv" class="ghost">Compartir CSV</button></div>
+    <div class="btns"><button id="saveXlsx">Exportar Excel</button><button id="savePng" class="ghost">Compartir imagen</button><button id="saveCsv" class="ghost">Compartir CSV</button></div>
+    <p class="note">El Excel trae todos los fundos y lotes contados: conteo por árbol, resumen por lote, cosecha por calibre, calendario por mes y supuestos.</p>
     <p class="note">También puedes mantener presionada la imagen para guardarla.</p>
   </section>
   <section class="sec">
@@ -199,7 +200,7 @@ tfoot td{font-weight:700}
   <section class="sec">
     <h2>Imagen del estimado</h2>
     <img id="kImg" class="img" alt="Estimado de cosecha">
-    <div class="btns"><button id="saveKPng">Compartir imagen</button><button id="saveKCsv" class="ghost">Compartir CSV</button></div>
+    <div class="btns"><button id="saveKXlsx">Exportar Excel</button><button id="saveKPng" class="ghost">Compartir imagen</button><button id="saveKCsv" class="ghost">Compartir CSV</button></div>
   </section>
 </main>
 
@@ -587,7 +588,7 @@ function csv(){
   S.lotes.forEach((l,i)=>{const r=calc(l);if(!r.n)return;rows.push([l.fundo,loteName(l,i),l.variedad,r.ha??'',r.dens??'',r.n,r.mean.toFixed(1),r.tnha!=null?r.tnha.toFixed(2):'',r.tnl!=null?r.tnl.toFixed(2):'',r.peak!=null?mesLbl(r.peak):'',r.valor!=null?r.valor.toFixed(0):''])});
   return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 }
-const fname=(p,ext)=>p+'_'+(hasL()?[lote().fundo,lote().nombre,today()]:[today()]).filter(Boolean).join('_').replace(/[^\w\-.]+/g,'_')+'.'+ext;
+const fname=(p,ext)=>p+'_'+(hasL()&&p!=='Conteo_calibre'?[lote().fundo,lote().nombre,today()]:[today()]).filter(Boolean).join('_').replace(/[^\w\-.]+/g,'_')+'.'+ext;
 // Importar: SUMA a lo que ya hay. Nunca borra otros fundos ni lotes.
 // Cada árbol lleva un ID: si el mismo árbol vuelve a llegar, se actualiza en vez de duplicarse.
 function importCSV(txt){
@@ -619,6 +620,64 @@ function importCSV(txt){
   toast([a&&pl(a,'árbol nuevo','árboles nuevos'),u&&pl(u,'actualizado','actualizados'),same&&!a&&!u&&'ya estaban cargados',skip&&pl(skip,'árbol sin lote válido (no se cargó)','árboles sin lote válido (no se cargaron)')].filter(Boolean).join(' · ')+' · '+pl(touched.length,'lote','lotes'));
 }
 
+
+// ---------- Excel ordenado (.xlsx) ----------
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+let xlLoad=null;
+function loadExcelJS(){if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  return xlLoad||(xlLoad=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=XLSX_URL;sc.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('x'));sc.onerror=()=>{xlLoad=null;rej(new Error('x'))};document.head.appendChild(sc)}));}
+async function buildXlsx(){
+  const EJ=await loadExcelJS(),wb=new EJ.Workbook();wb.creator='Conteo por calibre';wb.created=new Date();
+  const BLUE='FF1E3296',PALE='FFE8EDFF',thin={style:'thin',color:{argb:'FF9AA6D1'}};
+  const lots=S.lotes.map((l,i)=>({l,i,r:calc(l)})).filter(x=>x.r.n).sort((a,b)=>FUNDOS.indexOf(a.l.fundo)-FUNDOS.indexOf(b.l.fundo)||CAT.findIndex(c=>c.nombre===a.l.nombre)-CAT.findIndex(c=>c.nombre===b.l.nombre));
+  const dt=s=>{const d=parseDate(s);return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))};
+  const dU=d=>new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  function sheet(name,title,cols,rows,opts={}){
+    const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
+    ws.columns=cols.map(c=>({key:c.k,width:c.w||12}));
+    ws.mergeCells(1,1,1,cols.length);const t=ws.getCell(1,1);t.value=title;t.font={bold:true,size:14,color:{argb:BLUE}};
+    ws.mergeCells(2,1,2,cols.length);const st=ws.getCell(2,1);st.value=opts.sub||('Exportado el '+fmtD(new Date()));st.font={italic:true,size:10,color:{argb:'FF5B6795'}};
+    const hr=ws.getRow(3);cols.forEach((c,j)=>{const cell=hr.getCell(j+1);cell.value=c.h;cell.font={bold:true,color:{argb:'FFFFFFFF'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:BLUE}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};cell.border={top:thin,left:thin,bottom:thin,right:thin}});hr.height=46;
+    rows.forEach((rw,i)=>{const r=ws.getRow(4+i);cols.forEach((c,j)=>{const cell=r.getCell(j+1);const v=rw[c.k];cell.value=v===undefined||v===null||v===''?null:v;if(c.f)cell.numFmt=c.f;cell.border={top:thin,left:thin,bottom:thin,right:thin};if(c.a)cell.alignment={horizontal:c.a};if(rw._tot){cell.font={bold:true};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:PALE}}}})});
+    const last=3+rows.filter(r=>!r._tot).length;
+    if(rows.length&&!opts.noFilter)ws.autoFilter={from:{row:3,column:1},to:{row:last,column:cols.length}};
+    return ws;
+  }
+  const calCols=CALS.map((c,k)=>({h:c+' mm',k:'c'+k,w:9,f:'#,##0'}));
+  // 1. Conteo por árbol
+  const r1=[];lots.forEach(({l})=>l.trees.filter(t=>sum(t.c)).forEach(t=>{const o={fundo:l.fundo,lote:l.nombre,variedad:l.variedad,ha:num(l.ha),dens:num(l.dens),fecha:dt(l.fecha),ev:l.evaluador||'',arbol:t.n,total:sum(t.c)};t.c.forEach((v,k)=>o['c'+k]=v);r1.push(o)}));
+  const ws1=sheet('Conteo por árbol','Conteo de frutos por calibre — por árbol',[{h:'Fundo',k:'fundo',w:16},{h:'Lote',k:'lote',w:14},{h:'Variedad',k:'variedad',w:12},{h:'Ha',k:'ha',w:8,f:'0.00'},{h:'Densidad (pl/ha)',k:'dens',w:10,f:'#,##0'},{h:'Fecha conteo',k:'fecha',w:12,f:'dd/mm/yyyy',a:'center'},{h:'Evaluador',k:'ev',w:14},{h:'Árbol',k:'arbol',w:7,a:'center'},...calCols,{h:'Total frutos',k:'total',w:10,f:'#,##0'}],r1);
+  r1.forEach((_,i)=>{const r=4+i;ws1.getCell(r,15).value={formula:`SUM(I${r}:N${r})`,result:r1[i].total}});
+  // 2. Resumen por lote
+  const r2=lots.map(({l,r})=>{const o={fundo:l.fundo,lote:l.nombre,variedad:l.variedad,ha:r.ha,dens:r.dens,fecha:dt(l.fecha),ev:l.evaluador||'',n:r.n,meta:metaPl(l),av:r.n/metaPl(l),frutos:r.T,fpl:r.mean,kg:r.kgPl,tnha:r.tnha,tnl:r.tnl,peak:r.peak!=null?mesLbl(r.peak):'',valor:r.valor,grow:r.grow,target:r.target,fpk:r.fpk};CALS.forEach((c,k)=>o['p'+k]=r.T?r.tot[k]/r.T:0);return o});
+  const okL=lots.filter(x=>x.r.ok),TT=sum(okL.map(x=>x.r.tnl)),HA=sum(okL.map(x=>x.r.ha)),VV=sum(okL.map(x=>x.r.valor||0));
+  if(r2.length)r2.push({_tot:1,fundo:'TOTAL',ha:HA,n:sum(lots.map(x=>x.r.n)),meta:sum(lots.map(x=>metaPl(x.l))),frutos:sum(lots.map(x=>x.r.T)),tnha:HA?TT/HA:null,tnl:TT,valor:VV||null});
+  sheet('Resumen por lote','Resumen por lote y estimado de cosecha',[{h:'Fundo',k:'fundo',w:16},{h:'Lote',k:'lote',w:14},{h:'Variedad',k:'variedad',w:12},{h:'Ha',k:'ha',w:8,f:'0.00'},{h:'Densidad (pl/ha)',k:'dens',w:10,f:'#,##0'},{h:'Fecha conteo',k:'fecha',w:12,f:'dd/mm/yyyy',a:'center'},{h:'Evaluador',k:'ev',w:14},{h:'Árboles contados',k:'n',w:9,f:'#,##0'},{h:'Meta ('+f1(mpha())+' pl/ha)',k:'meta',w:9,f:'#,##0'},{h:'Avance',k:'av',w:8,f:'0%'},{h:'Frutos contados',k:'frutos',w:10,f:'#,##0'},{h:'Frutos por planta',k:'fpl',w:9,f:'#,##0'},
+    ...CALS.map((c,k)=>({h:'% '+c+' mm',k:'p'+k,w:8,f:'0.0%'})),{h:'Kg por planta',k:'kg',w:9,f:'0.0'},{h:'TN/ha',k:'tnha',w:9,f:'0.00'},{h:'TN lote',k:'tnl',w:10,f:'#,##0.0'},{h:'Cosecha principal',k:'peak',w:11,a:'center'},{h:'Valor estimado S/',k:'valor',w:13,f:'#,##0'},{h:'Crecimiento mm/sem',k:'grow',w:10,f:'0.0'},{h:'Calibre cosecha mm',k:'target',w:10,f:'0.0'},{h:'Frutos por kg',k:'fpk',w:8,f:'0.0'}],r2,{sub:'TN/ha = (frutos por planta ÷ frutos por kg) × densidad ÷ 1000 · TN lote = TN/ha × ha · Exportado el '+fmtD(new Date())});
+  // 3. Cosecha por calibre
+  const r3=[];lots.forEach(({l,r})=>r.cls.forEach(c=>{if(!c.fp)return;r3.push({fundo:l.fundo,lote:l.nombre,variedad:l.variedad,cal:CALS[c.k]+' mm',fp:c.fp,pc:c.frac,tnha:c.tnha,tnl:c.tnl,wk:c.wk,fecha:dU(c.date),estado:c.ready?'Lista':'',mes:mesLbl(mesKey(c.date)),ep:EPOCAS[epoca(c.date.getMonth())],pk:c.pk,val:c.val})}));
+  sheet('Cosecha por calibre','Cuándo se cosecha cada calibre',[{h:'Fundo',k:'fundo',w:16},{h:'Lote',k:'lote',w:14},{h:'Variedad',k:'variedad',w:12},{h:'Calibre',k:'cal',w:10,a:'center'},{h:'Frutos por planta',k:'fp',w:9,f:'#,##0.0'},{h:'%',k:'pc',w:8,f:'0.0%'},{h:'TN/ha',k:'tnha',w:9,f:'0.00'},{h:'TN lote',k:'tnl',w:10,f:'#,##0.0'},{h:'Semanas a calibre de cosecha',k:'wk',w:11,f:'0.0'},{h:'Fecha aprox.',k:'fecha',w:12,f:'dd/mm/yyyy',a:'center'},{h:'Estado',k:'estado',w:8,a:'center'},{h:'Mes',k:'mes',w:10,a:'center'},{h:'Época',k:'ep',w:10,a:'center'},{h:'S/ por kg',k:'pk',w:8,f:'0.00'},{h:'Valor S/',k:'val',w:13,f:'#,##0'}],r3);
+  // 4. Calendario (meses × lotes)
+  const mset=new Set();okL.forEach(x=>x.r.mk.forEach(k=>mset.add(k)));const months=[...mset].sort((a,b)=>a-b);
+  const lc=okL.map((x,j)=>({h:x.l.fundo+' · '+x.l.nombre,k:'L'+j,w:14,f:'#,##0.0'}));
+  const r4=months.map(m=>{const o={mes:mesLbl(m),ep:EPOCAS[epoca(m%12)]};let t=0,v=0;okL.forEach((x,j)=>{const q=x.r.months[m]||0;o['L'+j]=q||null;t+=q;v+=x.r.mval[m]||0});o.tot=t;o.val=v||null;return o});
+  if(r4.length){const tt={_tot:1,mes:'TOTAL',tot:sum(r4.map(r=>r.tot)),val:sum(r4.map(r=>r.val||0))||null};okL.forEach((x,j)=>tt['L'+j]=x.r.tnl);r4.push(tt)}
+  sheet('Calendario','Calendario de cosecha — toneladas por mes (lotes con densidad)',[{h:'Mes',k:'mes',w:10,a:'center'},{h:'Época',k:'ep',w:10,a:'center'},...lc,{h:'TN total',k:'tot',w:11,f:'#,##0.0'},{h:'Valor S/',k:'val',w:13,f:'#,##0'}],r4,{noFilter:true});
+  // 5. Supuestos
+  const ws5=wb.addWorksheet('Supuestos');ws5.columns=[{width:34},{width:16},{width:60}];
+  const sup=[['Supuestos del estimado','',''],['Muestreo (plantas por ha)',mpha(),'Meta de árboles por lote = ha × muestreo'],['Frutos por kg (por defecto)',8,'Como el Excel de producción: 8 frutos ≈ 1 kg (125 g c/u). Cada lote puede tener el suyo (ver Resumen).'],['Crecimiento del fruto',1.5,'mm por semana, por defecto; cada lote puede tener el suyo'],['Calibre de cosecha',55,'mm, por defecto; fruta exportable'],['Precio Dic – Ene (S/ por kg)',num((S.precios||[])[0]),'También se usa para fruta que se cosecha antes de diciembre'],['Precio Feb – Mar (S/ por kg)',num((S.precios||[])[1]),''],['Precio Abr – May (S/ por kg)',num((S.precios||[])[2]),'También se usa para fruta que se cosecha después de mayo'],['Diámetro medio usado por calibre','',CALS.map((c,k)=>c+' → '+MID[k]+' mm').join(' · ')],['Fórmulas','','TN/ha = frutos/planta ÷ frutos por kg × densidad ÷ 1000 · TN lote = TN/ha × ha · Semanas = (calibre de cosecha − diámetro medio) ÷ crecimiento']];
+  sup.forEach((rw,i)=>{const r=ws5.getRow(i+1);rw.forEach((v,j)=>{r.getCell(j+1).value=v===''?null:v});if(i===0){r.getCell(1).font={bold:true,size:14,color:{argb:BLUE}}}else{r.getCell(1).font={bold:true};r.getCell(3).alignment={wrapText:true,vertical:'top'}}});
+  const buf=await wb.xlsx.writeBuffer();
+  return new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function exportXlsx(btn){
+  if(!S.lotes.some(l=>l.trees.some(t=>sum(t.c)))){toast('Todavía no hay conteos para exportar');return}
+  const old=btn.textContent;btn.textContent='Preparando Excel…';btn.disabled=true;
+  try{const b=await buildXlsx();await share(b,'xlsx','Conteo_calibre')}
+  catch(e){toast('No se pudo crear el Excel. Revisa tu conexión e intenta de nuevo.')}
+  finally{btn.textContent=old;btn.disabled=false}
+}
+
 // ---------- vista ----------
 function route(){
   const h=location.hash.slice(1),r=['resumen','cosecha'].includes(h)?h:'contar';
@@ -645,7 +704,7 @@ let saveT;
 function save(){S.updated=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}},150)}
 window.addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
 async function share(data,ext,prefix){
-  const type=ext==='png'?'image/png':'text/csv',blob=data instanceof Blob?data:new Blob([data],{type}),name=fname(prefix,ext),file=new File([blob],name,{type});
+  const type=ext==='png'?'image/png':ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv',blob=data instanceof Blob?data:new Blob([data],{type}),name=fname(prefix,ext),file=new File([blob],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conteo por calibre'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado');
 }
@@ -675,6 +734,8 @@ $('savePng').addEventListener('click',()=>bocetoBlob?share(bocetoBlob,'png','Con
 $('saveCsv').addEventListener('click',()=>share(csv(),'csv','Conteo'));
 $('saveKPng').addEventListener('click',()=>cosechaBlob?share(cosechaBlob,'png','Cosecha'):toast('Espera un momento'));
 $('saveKCsv').addEventListener('click',()=>share(csv(),'csv','Cosecha'));
+$('saveXlsx').addEventListener('click',e=>exportXlsx(e.currentTarget));
+$('saveKXlsx').addEventListener('click',e=>exportXlsx(e.currentTarget));
 $('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>importCSV(String(rd.result||''));rd.onerror=()=>toast('No se pudo leer el archivo');rd.readAsText(f);e.target.value=''});
 window.addEventListener('hashchange',route);
 
